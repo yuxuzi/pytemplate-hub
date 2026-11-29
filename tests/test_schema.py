@@ -104,6 +104,11 @@ def test_duplicate_tags_are_rejected() -> None:
         Entry(repository="https://github.com/acme/tools", versions=(_version(), _version()))
 
 
+def test_empty_profiles_are_rejected() -> None:
+    with pytest.raises(ValueError, match="profiles"):
+        _version(profiles=())
+
+
 def test_directory_must_match_the_repository_owner(tmp_path: Path) -> None:
     entry = Entry(repository="https://github.com/acme/tools")
 

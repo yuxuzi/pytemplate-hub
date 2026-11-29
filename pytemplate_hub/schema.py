@@ -158,7 +158,7 @@ class Version(_Strict):
     license: License
     checked_with: str
     checked_on: date | None = None
-    profiles: tuple[ProfileCheck, ...]
+    profiles: tuple[ProfileCheck, ...] = Field(min_length=1)
     reviewed_by: GitHubLogin | None = None
     yanked: str | None = None
 
