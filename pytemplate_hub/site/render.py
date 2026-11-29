@@ -10,6 +10,7 @@ index. The Learn pages hold only the hub's own Markdown, rendered by ``learn`` w
 from __future__ import annotations
 
 import shutil
+import tempfile
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -442,7 +443,7 @@ def _write(output: Path, path: str, html: str) -> None:
     target.write_text(html, encoding="utf-8")
 
 
-def write_site(cards: Sequence[Card], built_on: str, output: Path) -> Path:
+def _write_site(cards: Sequence[Card], built_on: str, output: Path) -> Path:
     """Write every page, author page, pack badge, ``llms.txt``, and static files."""
     output.mkdir(parents=True, exist_ok=True)
     index = output / "index.html"
@@ -466,3 +467,31 @@ def write_site(cards: Sequence[Card], built_on: str, output: Path) -> Path:
         shutil.rmtree(target)
     shutil.copytree(STATIC_DIR, target)
     return index
+
+
+def write_site(cards: Sequence[Card], built_on: str, output: Path) -> Path:
+    """Build the site in a temporary directory, then replace the previous output."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = Path(tempfile.mkdtemp(prefix=f".{output.name}.", dir=output.parent))
+    try:
+        index = _write_site(cards, built_on, temporary)
+    except BaseException:
+        shutil.rmtree(temporary)
+        raise
+
+    backup: Path | None = None
+    try:
+        if output.exists():
+            backup = Path(tempfile.mkdtemp(prefix=f".{output.name}.old.", dir=output.parent))
+            backup.rmdir()
+            output.replace(backup)
+        temporary.replace(output)
+    except BaseException:
+        shutil.rmtree(temporary, ignore_errors=True)
+        if backup is not None and not output.exists():
+            backup.replace(output)
+        raise
+    else:
+        if backup is not None:
+            shutil.rmtree(backup)
+    return output / index.relative_to(temporary)

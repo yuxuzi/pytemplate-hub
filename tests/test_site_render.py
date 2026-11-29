@@ -149,6 +149,21 @@ def test_the_page_renders_the_empty_index(tmp_path: Path) -> None:
     assert "No packs are listed yet." in page
 
 
+def test_rebuilding_removes_pages_for_removed_packs(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    populated = _index(tmp_path, ("tools", _entry(_version(), name="Tools")))
+    _build(populated, output)
+    assert (output / "templates" / "acme" / "tools" / "index.html").is_file()
+
+    empty = tmp_path / "empty-index"
+    empty.mkdir()
+    _build(empty, output)
+
+    assert not (output / "templates" / "acme" / "tools").exists()
+    assert not (output / "badge" / "acme" / "tools.svg").exists()
+    assert not (output / "authors" / "acme").exists()
+
+
 def test_category_tiles_count_the_listed_packs(tmp_path: Path) -> None:
     index = _index(
         tmp_path,
