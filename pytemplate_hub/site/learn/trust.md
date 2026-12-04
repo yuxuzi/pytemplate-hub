@@ -9,7 +9,7 @@ pack must provide.
 | --- | --- | --- |
 | `listed` | The pack passed the automated checks at this commit | Safe, reviewed, or endorsed |
 | `reviewed` | The named maintainer reviewed this exact commit | Safe or free of bugs |
-| `lifecycle = "passed"` | The commands passed with default answers, at the time of the check | Other answers or components work |
+| `lifecycle = "passed"` | The commands passed with default answers and with each optional component, at the time of the check | Other answers or combinations of components work |
 | `license` | The submitter's declaration, and a license file exists | The hub checked the license text |
 
 A passing check is not a safety review. It means the checks in this document ran and passed on the
@@ -19,8 +19,9 @@ day they ran.
 
 - `pytemplate_hub add` fetches one tag with git. It records the commit, a digest (SHA-256 over every
   file's path and bytes), the pack version, the license you declare, and the pytemplate-uv version
-  that checked it. It renders each profile with default answers. It does not run lifecycle commands
-  unless you pass `--run-lifecycle`.
+  that checked it. It runs pytemplate-uv's `pack check`, which renders each profile with default
+  answers and with each optional component. It does not run lifecycle commands unless you pass
+  `--run-lifecycle`.
 - `pytemplate_hub verify` fetches every listed version that is not yanked, and fails when its commit,
   digest, pack version, pack id, or profile list no longer matches the entry. For the latest version,
   it also compares the name and description. With `--run-lifecycle`, it runs each profile's lifecycle
