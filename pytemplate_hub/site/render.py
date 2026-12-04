@@ -123,6 +123,8 @@ class VersionRow:
 
     tag: str
     commit: str
+    digest: str
+    profiles: tuple[str, ...]
     checked_on: str | None
     checked_with: str
     license: str
@@ -327,12 +329,21 @@ def render_pack(card: Card, cards: Sequence[Card], built_on: str) -> str:
             other.name.lower(),
         ),
     )
+    # The builder offers every version that is not yanked, and every profile any of them has.
+    active = tuple(version for version in card.versions if not version.yanked)
+    names = {profile.id: profile.name for profile in card.profiles}
+    profile_ids = dict.fromkeys(
+        (*names, *(profile for version in active for profile in version.profiles))
+    )
+    builder_profiles = tuple((pid, names.get(pid)) for pid in profile_ids)
     badge_rel = f"{BADGE_PATH}{card.owner}/{card.pack_id}.svg"
     badge_url = f"{SITE_URL}{badge_rel}"
     pack_url = f"{SITE_URL}{card.path}"
     template = _environment().get_template("pack.html")
     return template.render(
         card=card,
+        active_versions=active,
+        builder_profiles=builder_profiles,
         similar=similar[:4],
         author_href=f"{root}{AUTHORS_PATH}{card.owner}/index.html",
         badge_href=f"{root}{badge_rel}",

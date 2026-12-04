@@ -421,3 +421,39 @@ def test_reviewed_only_explains_that_no_pack_is_reviewed_yet(tmp_path: Path) -> 
     assert 'id="empty-reviewed" data-reviewed-total="0" hidden' in catalog
     assert "No pack is reviewed yet" in catalog
     assert 'id="show-listed"' in catalog
+
+
+def test_the_builder_offers_each_active_version_and_its_profiles(tmp_path: Path) -> None:
+    old = _version(
+        tag="v1.0.0",
+        commit="c" * 40,
+        digest="d" * 64,
+        profiles=(ProfileCheck(id="legacy", lifecycle="passed"),),
+    )
+    yanked = _version(tag="v1.1.0", commit="e" * 40, yanked="Broken")
+    new = _version(tag="v2.0.0")
+    _build(_index(tmp_path, ("tools", _entry(old, yanked, new))), tmp_path / "site")
+    page = _pack_page(tmp_path / "site")
+
+    picker = page.split('<select id="b-version">', 1)[1].split("</select>", 1)[0]
+    assert '<option value="v2.0.0" data-commit="' + "a" * 40 in picker
+    assert "v2.0.0 (latest)" in picker
+    assert 'value="v1.0.0" data-commit="' + "c" * 40 + '" data-digest="' + "d" * 64 in picker
+    assert 'data-profiles="legacy"' in picker
+    assert "v1.1.0" not in picker
+    profiles = page.split('<select id="b-profile">', 1)[1].split("</select>", 1)[0]
+    assert '<option value="tool">' in profiles
+    assert '<option value="legacy">legacy</option>' in profiles
+
+
+def test_a_single_version_has_no_picker_and_the_link_is_ready_without_scripts(
+    tmp_path: Path,
+) -> None:
+    _build(_index(tmp_path, ("tools", _entry(_version()))), tmp_path / "site")
+    page = _pack_page(tmp_path / "site")
+
+    assert 'id="b-version"' not in page
+    assert f'data-copy="{SITE_URL}templates/acme/tools/?profile=tool&amp;name=my-project"' in page
+    assert f'data-copy="{"a" * 40}" data-what="Commit"' in page
+    assert f'data-copy="{"b" * 64}" data-what="Digest"' in page
+    assert "<div data-no-builder>" in page

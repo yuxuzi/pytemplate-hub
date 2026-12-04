@@ -502,7 +502,11 @@ details.rank pre { margin: 0; background: var(--rule-2); color: var(--ink); padd
 .pinbar span { overflow-wrap: anywhere; min-width: 0; }
 .pinbar a { font-family: var(--f-text); font-weight: 600; font-size: 14.5px; }
 .pack { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 44px; padding-block: 32px 72px; align-items: start; }
-@media (max-width: 1000px) { .pack { grid-template-columns: minmax(0, 1fr); gap: 28px; } .builder { order: -1; } }
+.pin-copy { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; margin: -2px -6px;
+  border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pin-copy:hover { background: var(--rule-2); }
+.pin-copy svg { color: var(--ink-3); }
+.pack-head .stackline { margin: 0; }
 .pack-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; min-width: 0; }
 .pack-main h2 { font: 700 15px var(--f-display); letter-spacing: -.02em; margin: 0 0 12px; }
 .pack-main h2.spaced { margin-top: 28px; }
@@ -530,6 +534,14 @@ details.rank pre { margin: 0; background: var(--rule-2); color: var(--ink); padd
 .builder { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); background: var(--sheet);
   border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); --hole: var(--sheet); min-width: 0; }
 @media (max-width: 1000px) { .builder { position: static; } }
+/* On one column, the builder follows the profiles it builds commands for. */
+@media (max-width: 1000px) {
+  .pack { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .pack-main { display: contents; }
+  .pack-main > * { order: 2; }
+  .pack-main > .sec-profiles { order: 0; }
+  .builder { order: 1; }
+}
 .b-tabs { display: flex; border-bottom: 1px solid var(--rule); }
 .b-tab { flex: 1; padding: 13px 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
   background: none; color: var(--ink-3); font: 600 14.5px var(--f-text); cursor: pointer; }

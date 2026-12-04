@@ -14,13 +14,14 @@
   <p class="desc">{{ card.description }}</p>
   <div class="pinbar">
     <span class="pin">{{ card.tag }}</span>
-    <span title="{{ card.commit }}">commit <code>{{ card.commit[:12] }}</code></span>
-    <span title="{{ card.digest }}">digest <code>{{ card.digest[:12] }}…</code></span>
+    <button class="pin-copy" type="button" data-copy="{{ card.commit }}" data-what="Commit" title="Copy the full commit: {{ card.commit }}">commit <code>{{ card.commit[:12] }}</code><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg></button>
+    <button class="pin-copy" type="button" data-copy="{{ card.digest }}" data-what="Digest" title="Copy the full digest: {{ card.digest }}">digest <code>{{ card.digest[:12] }}…</code><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <span>{{ card.license }}</span>
     {% if card.stars is not none %}<span>{{ card.stars }} stars</span>{% endif %}
     <a href="{{ card.repository }}" rel="noopener nofollow">Source</a>
     <a href="{{ card.repository }}/issues" rel="noopener nofollow">Issues</a>
   </div>
+  {% if card.stack %}<p class="stackline">Stack, from the pack's dependencies and keywords: {{ card.stack|join(' · ') }}</p>{% endif %}
   {% if card.categories or card.keywords %}
   <div class="chips" aria-label="Categories and keywords">
     {% for category in card.categories %}<a class="chip cat-chip" href="{{ links.templates }}?category={{ category }}">{{ card.category_labels[loop.index0] }}</a>{% endfor %}
@@ -31,7 +32,7 @@
 
 <div class="wrap pack">
   <div class="pack-main">
-    <section>
+    <section class="sec-profiles">
       <h2>Profiles</h2>
       <div class="profiles">
         {% for profile in card.profiles %}
@@ -47,12 +48,14 @@
 
     {% for profile in card.profiles %}
     <section class="profile-detail" data-profile-detail="{{ profile.id }}"{% if not loop.first %} hidden{% endif %}>
+      <div data-no-builder>
       <h2>Commands for {{ profile.id }}</h2>
       <div class="cmd-row"><pre><code>{{ profile.command.text }}</code></pre><button class="btn small" type="button" data-copy="{{ profile.command.text }}" data-what="Command"><svg width="14" height="14" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div>
       <details class="pinned">
         <summary>Fully pinned (CI, offline)</summary>
         <div class="cmd-row"><pre><code>{{ profile.command.pinned }}</code></pre><button class="btn small" type="button" data-copy="{{ profile.command.pinned }}" data-what="Pinned command"><svg width="14" height="14" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div>
       </details>
+      </div>
       <h2 class="spaced">What the hub checked for {{ profile.id }} at {{ card.tag }}</h2>
       <div class="checks">
         <div class="check"><code>render with default answers, Copier unsafe=False</code><span class="ok"><svg width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg>passed</span></div>
@@ -72,7 +75,7 @@
         <thead><tr><th>Tag</th><th>Checked</th><th>With</th><th>Commit</th><th>Status</th></tr></thead>
         <tbody>
           {% for version in card.versions %}
-          <tr><td><span class="pin">{{ version.tag }}</span></td><td>{{ version.checked_on or "not recorded" }}</td><td><code>{{ version.checked_with }}</code></td><td><code title="{{ version.commit }}">{{ version.commit[:12] }}</code></td><td>{% if version.yanked %}<span class="yank-note">Yanked: {{ version.yanked }}</span>{% else %}{{ version.tier_label }}{% if version.tag == card.tag %} <span class="badge latest">Latest</span>{% endif %}{% endif %}</td></tr>
+          <tr><td><span class="pin">{{ version.tag }}</span></td><td>{{ version.checked_on or "not recorded" }}</td><td><code>{{ version.checked_with }}</code></td><td><button class="pin-copy" type="button" data-copy="{{ version.commit }}" data-what="Commit" title="Copy the full commit: {{ version.commit }}"><code>{{ version.commit[:12] }}</code><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg></button></td><td>{% if version.yanked %}<span class="yank-note">Yanked: {{ version.yanked }}</span>{% else %}{{ version.tier_label }}{% if version.tag == card.tag %} <span class="badge latest">Latest</span>{% endif %}{% endif %}</td></tr>
           {% endfor %}
         </tbody>
       </table></div>
@@ -110,10 +113,19 @@
         <input type="text" id="b-name" value="my-project" spellcheck="false" autocomplete="off" aria-describedby="b-name-help">
         <small id="b-name-help">A lowercase name, for example market-data-api.</small>
       </label>
+      {% if active_versions|length > 1 %}
+      <label class="field"><span>Version</span>
+        <select id="b-version">
+          {% for version in active_versions %}
+          <option value="{{ version.tag }}" data-commit="{{ version.commit }}" data-digest="{{ version.digest }}" data-profiles="{{ version.profiles|join(' ') }}">{{ version.tag }}{% if version.tag == card.tag %} (latest){% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
       <label class="field"><span>Profile</span>
         <select id="b-profile">
-          {% for profile in card.profiles %}
-          <option value="{{ profile.id }}">{{ profile.id }} · {{ profile.name }}</option>
+          {% for id, name in builder_profiles %}
+          <option value="{{ id }}">{{ id }}{% if name %} · {{ name }}{% endif %}</option>
           {% endfor %}
         </select>
       </label>
@@ -121,7 +133,7 @@
       <pre class="cmd" id="b-cmd">{{ card.profiles[0].command.text }}</pre>
       <div class="b-actions">
         <button class="btn primary" type="button" id="b-copy" data-copy="{{ card.profiles[0].command.text }}" data-what="Command"><svg width="14" height="14" aria-hidden="true"><use href="#i-copy"/></svg>Copy command</button>
-        <button class="btn" type="button" id="b-link" data-copy="" data-what="Link"><svg width="14" height="14" aria-hidden="true"><use href="#i-link"/></svg>Copy link</button>
+        <button class="btn" type="button" id="b-link" data-copy="{{ page_url }}?profile={{ card.profiles[0].id|urlencode }}&amp;name=my-project" data-what="Link"><svg width="14" height="14" aria-hidden="true"><use href="#i-link"/></svg>Copy link</button>
       </div>
       <p class="b-note" id="b-note">pytemplate-uv 3.5 or later reads the commit and digest the hub checked for <code>{{ card.tag }}</code>, refuses the pack if anything changed, and writes nothing.</p>
     </div>
