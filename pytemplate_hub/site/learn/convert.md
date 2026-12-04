@@ -41,8 +41,9 @@ with you. The changes are:
 - Each `cookiecutter.x` variable becomes `x`, in file names, folder names, and template text. For
   example, `{{ cookiecutter.project_name }}` becomes `{{ project_name }}`.
 - The questions in `cookiecutter.json` move to `questions.yml`.
-- Hooks are refused: `hooks/pre_gen_project.py` and `hooks/post_gen_project.py` do not run in a
-  pack. Turn what a hook did into a component, or drop it.
+- Hooks never run: pytemplate does not run `hooks/pre_gen_project.py` or
+  `hooks/post_gen_project.py`. Turn what a hook did into a question or a component, or drop it, and
+  delete the `hooks/` folder.
 - The layout becomes a pack: a profile folder with its `profile.toml` and `template/`, as in
   [Template packs](packs.md#write-a-pack).
 
