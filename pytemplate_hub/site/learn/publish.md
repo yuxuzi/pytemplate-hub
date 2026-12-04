@@ -7,6 +7,33 @@ maintainer. Read [What the checks mean](trust.md) for what the checks prove and 
 
 The pack format is defined by pytemplate-uv: read [Template packs](packs.md#write-a-pack) first.
 
+Before you tag a release, run the checks from your pack's folder. With pytemplate-uv 3.8 and later,
+one command does it:
+
+```bash
+uvx pytemplate-uv@latest pack check . --lifecycle
+```
+
+`pack check` reads the manifests, renders each profile with its default answers and each optional
+component once, and reports every problem it finds, not only the first. It exits 0 when there are
+no errors. Warnings do not fail it, but the hub requires a license file, which the check reports as
+a warning.
+
+`--lifecycle` also runs each profile's lifecycle commands, such as `uv sync` and `uv run pytest`.
+That **runs your pack's code**, so use it on a pack you trust, on a machine you trust. Without it,
+rendering runs none of the pack's code.
+
+To catch text that should not survive into generated projects, such as the name of the project you
+copied the pack from, repeat `--forbid`:
+
+```bash
+uvx pytemplate-uv@latest pack check . --lifecycle --forbid old-project-name
+```
+
+Older releases of pytemplate-uv have no `pack check`. With one of those, check the pack with a clone
+of the hub instead, as [section 3](#3-add-your-pack-to-the-index) shows: `add` runs the hub's checks
+on the tag you name.
+
 A pack can be listed only when all of these are true:
 
 - It is a contract 1 pytemplate pack, with `pytemplate-pack.toml` at the root of the repository. The

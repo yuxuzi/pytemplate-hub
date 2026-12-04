@@ -228,6 +228,56 @@ uvx pytemplate-uv@latest skill install --agent agents   # ~/.agents/skills, for 
 Then ask, for example, *"Create a FastAPI service called pricing-api with a database and OIDC
 login"*. For other AI tools, give them the instructions from `uvx pytemplate-uv@latest skill show`.
 
+## Skills
+
+With pytemplate-uv 3.8 and later, `skill install` installs three skills at once: `pytemplate`
+(create a project), `pytemplate-find` (find a pack on the hub), and `pytemplate-author` (make a
+pack, [with an agent](agent.md)). Install one with `--skill NAME`, and print one with
+`skill show NAME`; without a name, `skill show` prints `pytemplate`:
+
+```bash
+uvx pytemplate-uv@latest skill install                         # all three
+uvx pytemplate-uv@latest skill install --skill pytemplate-find # one
+uvx pytemplate-uv@latest skill show pytemplate-author
+```
+
+The options of the earlier examples (`--project`, `--agent`) still apply. Each skill states the
+safety model once: rendering runs no template code, and running a pack's checks is opt-in, because
+that runs its code.
+
+## Find a pack
+
+With pytemplate-uv 3.8 and later, `search` lists the packs on the hub that match your words:
+
+```bash
+uvx pytemplate-uv@latest search fastapi postgres
+uvx pytemplate-uv@latest search api --category web --limit 5
+uvx pytemplate-uv@latest search quant backtest --json
+```
+
+- Words match a pack's id, name, keywords, and categories first, then its profiles and their
+  dependencies, then its description. Results with more matched words come first.
+- `--category` keeps one category: `cli`, `library`, `web`, `worker`, `data`, `ai`, or `quant`.
+  `--limit` shows at most that many results (10 by default).
+- Each result shows the pack, its newest version that is not yanked, its license, whether a person
+  reviewed it, and each profile's lifecycle result. Its last check date comes with it, and the
+  `-h owner/pack@tag` that uses it. Use that string to create or list the pack, as in
+  [Template packs](packs.md#use-a-pack-from-the-hub).
+- A listed pack passed the automated checks. That is not a review, and not a statement that the
+  pack is safe. Entry text is written by pack authors and printed as data.
+- `--json` adds the source that was read, for scripts and agents.
+- `--index SOURCE` searches another index: an `index.json` URL or file, or a directory of hub
+  entries. `PYTEMPLATE_HUB_SEARCH_URL` sets that source for every search, such as a firm's mirror.
+  See [the index file](packs.md#the-index-file).
+
+If the hub's website cannot be read, `search` exits with code 1 and names this fallback. Clone the
+hub's entries, then search them:
+
+```bash
+git clone --depth 1 https://github.com/yuxuzi/pytemplate-hub
+uvx pytemplate-uv@latest search fastapi postgres --index pytemplate-hub/index
+```
+
 ## From Python and scripts
 
 From Python, through the supported `pytemplate.api` module:
