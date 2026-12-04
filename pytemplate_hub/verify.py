@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import os
-import shlex
 import subprocess
 import tempfile
-import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -29,16 +26,13 @@ from pytemplate_hub.schema import (
     Version,
     check_categories,
     check_keywords,
-    dependency_name,
     dump_entry,
     entry_path,
     load_entry,
     tag_problem,
 )
 
-CHECK_PROJECT = "hub-check"
 PACK_MANIFEST = "pytemplate-pack.toml"
-PROFILE_MANIFEST = "profile.toml"
 # The profile fields that verify compares, besides the lifecycle result.
 PROFILE_DETAILS = (
     "name",
@@ -49,10 +43,9 @@ PROFILE_DETAILS = (
     "security_posture",
 )
 LICENSE_FILES = ("LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING")
+# pytemplate-uv runs only lifecycle commands that start with `uv`. `uv run` still runs the pack's
+# own code, so lifecycle checks belong on an isolated machine with no credentials.
 LIFECYCLE_TIMEOUT_SECONDS = 600.0
-# Programs a pack's lifecycle commands may start. `uv run` still runs the pack's own code, so
-# lifecycle checks belong on an isolated machine with no credentials.
-ALLOWED_PROGRAMS = frozenset({"uv"})
 _PACK_ERRORS = (
     api.PackError,
     api.RenderError,
@@ -112,114 +105,53 @@ def run_program(
 def check_pack(
     root: Path, *, run_lifecycle: bool = False, runner: Runner = run_program
 ) -> PackCheck:
-    """Check a pack directory: its license, manifests, and every profile with default answers.
+    """Check a pack directory with pytemplate-uv's own ``check_pack``, and require a license.
 
+    The check renders every profile with its default answers and with each optional component.
     Without ``run_lifecycle`` no pack code runs, because rendering uses Copier's ``unsafe=False``.
-    With it, each profile is rendered and its lifecycle commands run, which executes the pack's
-    code. Raises `PackCheckError` naming the first problem.
+    With it, each rendering's lifecycle commands run through ``runner``, which executes the pack's
+    code. Warnings do not refuse a pack. Raises `PackCheckError` naming every error.
     """
     if not any((root / name).is_file() for name in LICENSE_FILES):
         raise PackCheckError(f"The pack has no license file ({', '.join(LICENSE_FILES)}).")
     try:
-        with api.open_catalog(str(root)) as (catalog, source, _):
-            profiles = [(item.identifier, item.template_directory) for item in catalog.profiles]
-        if not profiles:
-            raise PackCheckError("The pack has no profiles.")
-        checks = tuple(
-            _check_profile(root, identifier, directory, run_lifecycle, runner)
-            for identifier, directory in profiles
-        )
+        report = api.check_pack(root, lifecycle=run_lifecycle, runner=runner)
     except _PACK_ERRORS as error:
         raise PackCheckError(f"The pack failed its checks: {error}") from error
-    assert source.pack_id is not None and source.pack_version is not None  # set for every pack
-    name, description, categories, keywords = _manifest(root)
+    if report.errors:
+        raise PackCheckError(
+            "The pack failed its checks:\n" + "\n".join(_describe(e) for e in report.errors)
+        )
+    if not report.profiles:
+        raise PackCheckError("The pack has no profiles.")
+    try:
+        categories, keywords = check_categories(report.categories), check_keywords(report.keywords)
+    except ValueError as error:
+        raise PackCheckError(f"{PACK_MANIFEST}: {error}") from error
+    profiles = tuple(
+        _record(
+            profile.id,
+            "passed" if profile.lifecycle == "passed" else "not-run",
+            {field: getattr(profile, field) for field in PROFILE_DETAILS},
+        )
+        for profile in report.profiles
+    )
     return PackCheck(
-        source.pack_id, source.pack_version, name, description, categories, keywords, checks
+        report.pack_id,
+        report.pack_version,
+        report.name,
+        report.description,
+        categories,
+        keywords,
+        profiles,
     )
 
 
-def _manifest(root: Path) -> tuple[str, str, tuple[str, ...], tuple[str, ...]]:
-    """Return the pack's name, description, categories, and keywords, or refuse with the fix."""
-    try:
-        manifest = tomllib.loads((root / PACK_MANIFEST).read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
-        raise PackCheckError(f"{PACK_MANIFEST} could not be read: {error}") from error
-    name, description = manifest.get("name"), manifest.get("description")
-    if not isinstance(name, str) or not isinstance(description, str):
-        raise PackCheckError(
-            f"{PACK_MANIFEST} must set `name` and `description` as text strings. Add both keys."
-        )
-    categories = _text_list(manifest, "categories")
-    keywords = _text_list(manifest, "keywords")
-    try:
-        return name, description, check_categories(categories), check_keywords(keywords)
-    except ValueError as error:
-        raise PackCheckError(f"{PACK_MANIFEST}: {error}") from error
-
-
-def _text_list(manifest: dict[str, Any], key: str) -> list[str]:
-    """Return an optional list of text strings from the manifest; absent means empty."""
-    values = manifest.get(key, [])
-    if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
-        raise PackCheckError(f"{PACK_MANIFEST}: `{key}` must be a list of text strings.")
-    return values
-
-
-def _profile_details(root: Path, directory: str, profile: str) -> dict[str, Any]:
-    """Return a profile's details from its own ``profile.toml``, as the hub records them."""
-    path = root / directory / PROFILE_MANIFEST
-    try:
-        manifest = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
-        raise PackCheckError(
-            f"Profile {profile!r}: {PROFILE_MANIFEST} could not be read: {error}"
-        ) from error
-    dependencies: list[str] = []
-    for requirement in _text_list(manifest, "dependencies"):
-        name = dependency_name(requirement)
-        if name is None:
-            raise PackCheckError(
-                f"Profile {profile!r}: the dependency {requirement!r} has no package name."
-            )
-        dependencies.append(name)
-    return {
-        "name": manifest.get("name", ""),
-        "description": manifest.get("description", ""),
-        "kind": manifest.get("kind"),
-        "supported_python": tuple(_text_list(manifest, "supported_python")),
-        "dependencies": tuple(dependencies),
-        "security_posture": manifest.get("security_posture", ""),
-    }
-
-
-def _check_profile(
-    root: Path, profile: str, directory: str, run_lifecycle: bool, runner: Runner
-) -> ProfileCheck:
-    details = _profile_details(root, directory, profile)
-    with tempfile.TemporaryDirectory(prefix="pytemplate-hub-") as scratch:
-        request = api.RenderRequest(
-            profile_id=profile,
-            project_name=CHECK_PROJECT,
-            output_dir=Path(scratch),
-            no_input=True,
-            template=str(root),
-        )
-        plan = api.plan(request)
-        if not run_lifecycle:
-            return _record(profile, "not-run", details)
-        result = api.render(request)
-        home = Path(scratch) / "home"
-        home.mkdir()
-        environment = _lifecycle_environment(home)
-        for line in result.resolution.lifecycle_commands:
-            # Split first, then substitute, so a package name is always one argument.
-            command = [token.replace("{package}", plan.package_name) for token in shlex.split(line)]
-            if not command or command[0] not in ALLOWED_PROGRAMS:
-                raise PackCheckError(f"Profile {profile!r} declares a disallowed command: {line}")
-            succeeded, output = runner(command, result.project_path, environment)
-            if not succeeded:
-                raise PackCheckError(f"Profile {profile!r}: `{line}` failed:\n{output[-1500:]}")
-    return _record(profile, "passed", details)
+def _describe(problem: api.PackProblem) -> str:
+    """Return one error as a list item, naming its profile when the message does not."""
+    if problem.profile and problem.profile not in problem.message:
+        return f"- Profile {problem.profile!r}: {problem.message}"
+    return f"- {problem.message}"
 
 
 def _record(profile: str, lifecycle: str, details: dict[str, Any]) -> ProfileCheck:
@@ -230,12 +162,6 @@ def _record(profile: str, lifecycle: str, details: dict[str, Any]) -> ProfileChe
         raise PackCheckError(
             f"Profile {profile!r}: its profile.toml is not usable: {error}"
         ) from error
-
-
-def _lifecycle_environment(home: Path) -> dict[str, str]:
-    """Return an environment holding no credentials, with an empty home directory."""
-    passed = {name: os.environ[name] for name in ("PATH", "SYSTEMROOT") if name in os.environ}
-    return {**passed, "HOME": str(home), "USERPROFILE": str(home), "UV_CACHE_DIR": str(home / "uv")}
 
 
 def inspect_version(

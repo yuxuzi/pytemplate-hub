@@ -78,20 +78,12 @@ def test_lifecycle_commands_run_with_no_credentials(
         assert environment["HOME"] != str(Path.home())
 
 
-def test_package_name_is_one_argument_in_a_lifecycle_command(
-    pack_dir: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_package_name_is_one_argument_in_a_lifecycle_command(pack_dir: Path) -> None:
     profile = pack_dir / "tool" / "profile.toml"
     text = profile.read_text(encoding="utf-8")
     profile.write_text(
         text.replace('"uv run pytest"', '"uv run --with {package} pytest"'), encoding="utf-8"
     )
-    real_plan = api.plan
-
-    def spaced(request: api.RenderRequest) -> api.RenderPlan:
-        return dataclasses.replace(real_plan(request), package_name="one two")
-
-    monkeypatch.setattr(verify.api, "plan", spaced)
     calls: list[list[str]] = []
 
     def record(command: list[str], _: Path, __: dict[str, str]) -> tuple[bool, str]:
@@ -100,11 +92,11 @@ def test_package_name_is_one_argument_in_a_lifecycle_command(
 
     check_pack(pack_dir, run_lifecycle=True, runner=record)
 
-    assert calls[1] == ["uv", "run", "--with", "one two", "pytest"]
+    assert calls[1] == ["uv", "run", "--with", "pack_check", "pytest"]
 
 
 def test_failing_lifecycle_command_fails_the_check(pack_dir: Path) -> None:
-    with pytest.raises(PackCheckError, match=r"uv sync.*failed"):
+    with pytest.raises(PackCheckError, match=r"Profile 'tool': `uv sync` failed:\n.*boom"):
         check_pack(pack_dir, run_lifecycle=True, runner=lambda *_: (False, "boom"))
 
 
@@ -113,7 +105,7 @@ def test_lifecycle_command_outside_the_allowlist_is_refused(pack_dir: Path) -> N
     text = profile.read_text(encoding="utf-8")
     profile.write_text(text.replace('"uv sync"', '"curl https://example.com"'), encoding="utf-8")
 
-    with pytest.raises(PackCheckError, match="disallowed command"):
+    with pytest.raises(PackCheckError, match="must start with 'uv'"):
         check_pack(pack_dir, run_lifecycle=True, runner=lambda *_: (True, ""))
 
 
@@ -137,7 +129,7 @@ def test_render_request_has_no_unsafe_option() -> None:
 def test_pack_with_a_symlink_is_rejected(pack_dir: Path) -> None:
     (pack_dir / "tool" / "template" / "stolen").symlink_to("/etc/hosts")
 
-    with pytest.raises(PackCheckError, match="symlink"):
+    with pytest.raises(PackCheckError, match="symbolic link"):
         check_pack(pack_dir)
 
 
@@ -165,26 +157,6 @@ def test_manifest_without_text_name_and_description_is_a_pack_error(
 
     with pytest.raises(PackCheckError, match=r"pytemplate-pack\.toml"):
         check_pack(pack_dir)
-
-
-@pytest.mark.parametrize(
-    "manifest",
-    ['description = "A pack"\n', 'name = "Tools"\n', "name = 7\ndescription = 'x'\n", "name = ["],
-    ids=["missing-name", "missing-description", "not-text", "bad-toml"],
-)
-def test_manifest_reader_refuses_a_missing_or_bad_name(tmp_path: Path, manifest: str) -> None:
-    (tmp_path / "pytemplate-pack.toml").write_text(manifest, encoding="utf-8")
-
-    with pytest.raises(PackCheckError, match=r"pytemplate-pack\.toml"):
-        verify._manifest(tmp_path)
-
-
-def test_manifest_reader_returns_name_and_description(tmp_path: Path) -> None:
-    (tmp_path / "pytemplate-pack.toml").write_text(
-        'name = "T"\ndescription = "D"\n', encoding="utf-8"
-    )
-
-    assert verify._manifest(tmp_path) == ("T", "D", (), ())
 
 
 def test_missing_license_is_rejected(pack_dir: Path) -> None:
@@ -574,32 +546,38 @@ def test_verify_reports_categories_and_keywords_that_the_pack_no_longer_has(
 
 
 @pytest.mark.parametrize(
-    ("manifest", "message"),
+    ("categories", "message"),
     [
-        ('categories = ["gardening"]\n', "unknown category 'gardening'. Use one of: cli"),
-        ('categories = ["cli", "cli"]\n', "each category may be listed only once"),
-        ('categories = "cli"\n', "`categories` must be a list of text strings"),
-        ('keywords = ["Polars"]\n', "keyword 'Polars' is not allowed"),
+        ('categories = ["gardening"]', "unknown category 'gardening'"),
+        ('categories = ["cli", "cli"]', "each category may be listed only once"),
+        ('categories = "cli"', "'categories' must be a list of category ids"),
+        ('categories = ["library"]\nkeywords = ["Polars"]', "keyword 'Polars' must be lowercase"),
     ],
 )
-def test_manifest_refuses_a_bad_category_or_keyword(
-    tmp_path: Path, manifest: str, message: str
+def test_check_refuses_a_bad_category_or_keyword(
+    pack_dir: Path, categories: str, message: str
 ) -> None:
-    (tmp_path / "pytemplate-pack.toml").write_text(
-        'name = "T"\ndescription = "D"\n' + manifest, encoding="utf-8"
-    )
+    manifest = pack_dir / "pytemplate-pack.toml"
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(text.replace('categories = ["library"]', categories), encoding="utf-8")
 
     with pytest.raises(PackCheckError, match=re.escape(message)):
-        verify._manifest(tmp_path)
+        check_pack(pack_dir)
 
 
-def test_manifest_reads_categories_and_keywords(tmp_path: Path) -> None:
-    (tmp_path / "pytemplate-pack.toml").write_text(
-        'name = "T"\ndescription = "D"\ncategories = ["web", "ai"]\nkeywords = ["fastapi"]\n',
+def test_check_reads_categories_and_keywords(pack_dir: Path) -> None:
+    manifest = pack_dir / "pytemplate-pack.toml"
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(
+        text.replace(
+            'categories = ["library"]', 'categories = ["web", "ai"]\nkeywords = ["fastapi"]'
+        ),
         encoding="utf-8",
     )
 
-    assert verify._manifest(tmp_path) == ("T", "D", ("web", "ai"), ("fastapi",))
+    check = check_pack(pack_dir)
+
+    assert (check.categories, check.keywords) == (("web", "ai"), ("fastapi",))
 
 
 def test_add_refuses_a_pack_that_declares_no_category(

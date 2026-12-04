@@ -203,10 +203,9 @@ Reading the failures:
 | `the profile <id> <field> changed`, `the categories changed`, or `the keywords changed` | The profile's `profile.toml`, or the pack's categories or keywords, differ from the entry | Restore the tag's values, or publish a new tag and list it. verify skips a detail that the entry does not record. |
 | `unknown category` | A category is not in the table in this guide | Use one of the listed ids. |
 | `declares no categories` | `pytemplate-pack.toml` has no `categories` | Add one or two ids from the table, tag again, and list the new tag. |
-| `unknown key(s) categories` or `unknown key(s) keywords` | The pytemplate-uv that `add` uses is older than 3.4 | Use pytemplate-uv 3.4 or later, then tag and list again. |
 | `has no license file` | No license file at the root | Add the file, push a new tag, and list it. |
-| `has no profiles` or `The pack failed its checks` | The pack does not render, or it is not a contract 1 pack | Fix the pack, push a new tag, and list it. |
-| `failed:` followed by command output | A lifecycle command failed with default answers | Run the same command in an empty directory to reproduce it. |
+| `has no profiles` or `The pack failed its checks` | The pack does not render, or it is not a contract 1 pack. Each error is listed on its own line | Fix each one, push a new tag, and list it. `uvx pytemplate-uv@latest pack check .` shows the same errors before you tag. |
+| `failed:` followed by command output | A lifecycle command failed, with default answers or with one optional component | Run `uvx pytemplate-uv@latest pack check . --lifecycle` to reproduce it. |
 | `already lists` | The tag is already in the entry | Use a new tag. |
 | `lowercase pack id` or `the directory must be the repository owner` | The file path is wrong | Let `add` write the file. Do not rename it by hand. |
 

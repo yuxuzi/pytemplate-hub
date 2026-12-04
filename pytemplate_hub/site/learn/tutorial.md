@@ -56,9 +56,9 @@ license = "MIT"
 profiles = [{ id = "cli", lifecycle = "passed" }, { id = "library", lifecycle = "passed" }, { id = "script", lifecycle = "passed" }]
 ```
 
-`lifecycle = "passed"` means the hub rendered that profile with default answers, and its own
-commands (`uv sync`, lint, type-check, tests) passed when it was checked. It does not mean the pack
-is reviewed or safe: [What the checks mean](trust.md) has the details.
+`lifecycle = "passed"` means the hub rendered that profile with default answers and with each
+optional component, and its own commands (`uv sync`, lint, type-check, tests) passed when it was
+checked. It does not mean the pack is reviewed or safe: [What the checks mean](trust.md) has the details.
 
 ## 3. Look before you render
 
