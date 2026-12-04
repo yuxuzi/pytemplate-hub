@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Pytemplate Hub{% endblock %}</title>
 <meta name="description" content="{% block description %}Start a Python project from a template pack the hub checked at an exact commit.{% endblock %}">
+{% if page_url %}
+<link rel="canonical" href="{{ page_url }}">
+<meta property="og:url" content="{{ page_url }}">
+{% else %}
+<meta name="robots" content="noindex">
+{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pytemplate Hub">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="{{ root }}static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ root }}static/css/site.css">
 <script type="module" src="{{ root }}static/js/copy.js"></script>
