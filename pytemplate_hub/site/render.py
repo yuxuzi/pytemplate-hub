@@ -46,6 +46,7 @@ LINKS: dict[str, str] = {
     "contributing": f"{HUB_URL}/blob/main/CONTRIBUTING.md",
     "hub": HUB_URL,
     "request": f"{HUB_URL}/issues/new?title=Template%20request%3A%20",
+    "hub_issues": f"{HUB_URL}/issues",
     "whats_new": f"{UV_URL}/blob/main/CHANGELOG.md",
     "pytemplate_uv": UV_URL,
     "pytemplate_uv_issues": f"{UV_URL}/issues",

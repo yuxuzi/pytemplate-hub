@@ -457,3 +457,14 @@ def test_a_single_version_has_no_picker_and_the_link_is_ready_without_scripts(
     assert f'data-copy="{"a" * 40}" data-what="Commit"' in page
     assert f'data-copy="{"b" * 64}" data-what="Digest"' in page
     assert "<div data-no-builder>" in page
+
+
+def test_the_footer_links_the_machine_readable_data(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    home = _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+    pack = _pack_page(output)
+
+    for name in ("index.json", "index.schema.json", "llms.txt", "sitemap.xml"):
+        assert f'href="{name}"' in home
+        assert f'href="../../../{name}"' in pack
+    assert "Request a template" in home
