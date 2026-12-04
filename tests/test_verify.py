@@ -96,7 +96,7 @@ def test_package_name_is_one_argument_in_a_lifecycle_command(pack_dir: Path) -> 
 
 
 def test_failing_lifecycle_command_fails_the_check(pack_dir: Path) -> None:
-    with pytest.raises(PackCheckError, match=r"uv sync.*failed"):
+    with pytest.raises(PackCheckError, match=r"Profile 'tool': `uv sync` failed:\n.*boom"):
         check_pack(pack_dir, run_lifecycle=True, runner=lambda *_: (False, "boom"))
 
 

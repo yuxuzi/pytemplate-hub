@@ -120,7 +120,7 @@ def check_pack(
         raise PackCheckError(f"The pack failed its checks: {error}") from error
     if report.errors:
         raise PackCheckError(
-            "The pack failed its checks:\n" + "\n".join(f"- {e.message}" for e in report.errors)
+            "The pack failed its checks:\n" + "\n".join(_describe(e) for e in report.errors)
         )
     if not report.profiles:
         raise PackCheckError("The pack has no profiles.")
@@ -145,6 +145,13 @@ def check_pack(
         keywords,
         profiles,
     )
+
+
+def _describe(problem: api.PackProblem) -> str:
+    """Return one error as a list item, naming its profile when the message does not."""
+    if problem.profile and problem.profile not in problem.message:
+        return f"- Profile {problem.profile!r}: {problem.message}"
+    return f"- {problem.message}"
 
 
 def _record(profile: str, lifecycle: str, details: dict[str, Any]) -> ProfileCheck:
