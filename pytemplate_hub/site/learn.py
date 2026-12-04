@@ -94,6 +94,30 @@ PAGES: tuple[Page, ...] = (
         "Compatibility and versioning",
         "What each pytemplate-uv release keeps stable, and how changes are announced.",
     ),
+    Page(
+        "agent",
+        "learn/agent/",
+        "Make a pack with an agent",
+        "Install the skills, start from a project or a template, check the pack, and publish it.",
+    ),
+    Page(
+        "convert",
+        "learn/convert/",
+        "Convert your template",
+        "Turn a Copier or cookiecutter template into a pack, and what the checks refuse.",
+    ),
+    Page(
+        "organization",
+        "learn/organization/",
+        "Your organization's templates",
+        "Keep packs in a private index, point the tools at it, and call pytemplate from a portal.",
+    ),
+    Page(
+        "course",
+        "learn/course/",
+        "A course as a pack",
+        "Give students one command that creates the same project, Python, libraries, and tests.",
+    ),
 )
 PAGES_BY_SLUG: dict[str, Page] = {page.slug: page for page in PAGES}
 

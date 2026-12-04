@@ -33,6 +33,10 @@ backend, and tests still run code when you use them.
 | [Publish a pack](https://yuxuzi.github.io/pytemplate-hub/publish/) | Listing your pack: requirements, the entry, the pull request, and CI |
 | [What the checks mean](https://yuxuzi.github.io/pytemplate-hub/learn/trust/) | What a listing proves, the security model, and the limits |
 | [Compatibility and versioning](https://yuxuzi.github.io/pytemplate-hub/learn/compatibility/) | What each pytemplate-uv release keeps stable |
+| [Make a pack with an agent](https://yuxuzi.github.io/pytemplate-hub/learn/agent/) | Making and checking a pack with the pytemplate-author skill (pytemplate-uv 3.8 and later) |
+| [Convert your template](https://yuxuzi.github.io/pytemplate-hub/learn/convert/) | Turning a Copier or cookiecutter template into a pack |
+| [Your organization's templates](https://yuxuzi.github.io/pytemplate-hub/learn/organization/) | A private index, and calling pytemplate from an internal portal |
+| [A course as a pack](https://yuxuzi.github.io/pytemplate-hub/learn/course/) | Giving students one command for the same project and tests |
 
 The pages are built from the Markdown in
 [`pytemplate_hub/site/learn/`](pytemplate_hub/site/learn); edit them there.
