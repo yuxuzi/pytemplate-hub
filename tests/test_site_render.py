@@ -381,3 +381,21 @@ def test_the_sitemap_lists_every_page_once(tmp_path: Path) -> None:
     assert len(locations) == len(set(locations)) == len(pages)
     assert f"{SITE_URL}templates/acme/tools/" in locations
     assert SITE_URL in locations
+
+
+def test_a_tied_score_features_the_pack_with_more_categories(tmp_path: Path) -> None:
+    narrow = _entry(_version(), name="Alpha", description="One thing", categories=("worker",))
+    broad = _entry(_version(), name="Zulu", description="Two things", categories=("cli", "library"))
+    home = _build(_index(tmp_path, ("alpha", narrow), ("zulu", broad)), tmp_path / "site")
+
+    terminal = home.split('<div class="term"', 1)[1].split("</pre>", 1)[0]
+    assert "-h acme/zulu@v1.0.0" in terminal
+    assert 'aria-label="pytemplate hub home"' in home
+
+
+def test_no_page_or_logo_names_a_web_font(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+
+    for path in [*output.rglob("*.html"), *output.rglob("*.svg")]:
+        assert "Martian Mono" not in path.read_text(encoding="utf-8"), path

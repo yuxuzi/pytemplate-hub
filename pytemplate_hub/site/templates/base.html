@@ -26,7 +26,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site">
   <div class="wrap nav">
-    <a class="brand" href="{{ links.home }}" aria-label="pytemplate home"><svg width="140" height="37" viewBox="0 0 244 64" aria-hidden="true"><use href="#i-logo"/></svg></a>
+    <a class="brand" href="{{ links.home }}" aria-label="pytemplate hub home"><svg width="140" height="37" viewBox="0 0 244 64" aria-hidden="true"><use href="#i-logo"/></svg><span class="brand-hub" aria-hidden="true">hub</span></a>
     <nav class="navlinks" aria-label="Main">
       <a href="{{ links.templates }}"{% if current == "templates" %} aria-current="page"{% endif %}>Templates</a>
       <a href="{{ links.learn }}"{% if current == "learn" %} aria-current="page"{% endif %}>Learn</a>
@@ -52,7 +52,7 @@
 </main>
 <footer><div class="wrap foot">
   <div>
-    <a class="brand" href="{{ links.home }}"><svg width="140" height="37" viewBox="0 0 244 64" aria-hidden="true"><use href="#i-logo"/></svg></a>
+    <a class="brand" href="{{ links.home }}" aria-label="pytemplate hub home"><svg width="140" height="37" viewBox="0 0 244 64" aria-hidden="true"><use href="#i-logo"/></svg><span class="brand-hub" aria-hidden="true">hub</span></a>
     <p class="fine">Built on {{ built_on }}. No accounts, no analytics, static files only.</p>
   </div>
   <div><h3 class="label">Projects</h3><ul><li><a href="{{ links.pytemplate_uv }}" rel="noopener">pytemplate-uv</a></li><li><a href="{{ links.pypi }}" rel="noopener">PyPI</a></li><li><a href="{{ links.hub }}" rel="noopener">pytemplate-hub</a></li></ul></div>

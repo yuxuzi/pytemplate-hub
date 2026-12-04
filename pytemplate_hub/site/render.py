@@ -35,7 +35,7 @@ from pytemplate_hub.site.learn import (
 PACKAGE_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = PACKAGE_DIR / "templates"
 STATIC_DIR = PACKAGE_DIR / "static"
-NEWEST_COUNT = 5
+NEWEST_COUNT = 4
 CATALOG_PATH = "templates/"
 AUTHORS_PATH = "authors/"
 BADGE_PATH = "badge/"
@@ -257,6 +257,17 @@ def _ordered(cards: Sequence[Card]) -> list[Card]:
     return sorted(cards, key=lambda card: (-card.recommended, card.name.lower()))
 
 
+def featured(cards: Sequence[Card]) -> Card | None:
+    """Return the pack the home page shows first: the best recommended score.
+
+    Scores often tie, for example before any pack has stars. A tie goes to the pack that spans
+    more categories, the more general starting point, then to the name. Nothing names a publisher.
+    """
+    if not cards:
+        return None
+    return min(cards, key=lambda c: (-c.recommended, -len(c.categories), c.name.lower()))
+
+
 def render_index(cards: Sequence[Card], built_on: str) -> str:
     """Render the home page for the listed packs."""
     tiles: list[dict[str, Any]] = [
@@ -267,7 +278,7 @@ def render_index(cards: Sequence[Card], built_on: str) -> str:
     return template.render(
         categories=tiles,
         cards=ordered,
-        featured=ordered[0] if ordered else None,
+        featured=featured(cards),
         newest_packs=newest(cards),
         profile_count=sum(len(card.profiles) for card in cards),
         links=links(""),
