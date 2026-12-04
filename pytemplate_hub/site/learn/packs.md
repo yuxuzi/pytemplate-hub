@@ -37,6 +37,30 @@ uvx pytemplate-uv@latest create my-app -p cli \
   --template-digest 9257161472cfe280e79c7452ff0e01618b278ea57b7d74280b882976969de924 -y
 ```
 
+## The index file
+
+The hub publishes its entries as `index.json` (and `index.schema.json` beside it). `pytemplate search`
+reads it, and so can any tool that reads the same format. Its contract, which pytemplate-uv 3.8 and
+later reads:
+
+- `format` is `1`. A change to the format gets a new number, and a reader refuses a number it does
+  not know, with the fix in the error. `search` refuses any format but 1.
+- `built_on` is the date of the build, `categories` lists each category's `id` and `label`, and
+  `packs` lists the packs.
+- Each pack has `id`, `owner`, `repository`, `name`, `description`, `categories`, `keywords`,
+  `latest`, `stars`, and `versions`.
+- Each version has `tag`, `commit`, `digest`, `pack_version`, `license`, `tier` (`listed` or
+  `reviewed`), `reviewed_by`, `checked_on` (a date), `checked_with` (the pytemplate-uv that ran the
+  check), `yanked`, and `profiles`.
+- Each profile has `id`, `name`, `description`, `kind` (`cli`, `library`, or `service`),
+  `lifecycle` (`passed` or `not-run`), `dependencies`, `supported_python`, and `security_posture`.
+
+`search` reads these fields: a pack's `id`, `owner`, `repository`, `name`, `description`,
+`categories`, and `keywords`; the labels of the categories; a version's `tag`, `license`, `tier`,
+`reviewed_by`, `checked_on`, `checked_with`, `yanked`, and `profiles`; and a profile's `id`, `name`,
+`kind`, `lifecycle`, `dependencies`, and `description`. It ignores the rest, so a later field does
+not break it.
+
 ## Write a pack
 
 A pack has the same layout as the bundled templates:
