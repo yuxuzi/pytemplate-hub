@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
+from markupsafe import escape
 
 from pytemplate_hub.errors import SiteError
 from pytemplate_hub.site import build_site, no_stars
@@ -28,7 +29,7 @@ def test_the_build_writes_each_page_and_the_learn_index(tmp_path: Path) -> None:
     assert (output / "learn" / "index.html").is_file()
     for page in PAGES:
         html = (output / page.path / "index.html").read_text(encoding="utf-8")
-        assert f"<title>{page.title} · Pytemplate Hub</title>" in html
+        assert f"<title>{escape(page.title)} · Pytemplate Hub</title>" in html
         assert 'aria-current="page"' in html
 
 
