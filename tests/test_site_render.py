@@ -9,8 +9,11 @@ from pathlib import Path
 
 from pytemplate_hub.schema import Entry, ProfileCheck, Version, dump_entry
 from pytemplate_hub.site import build_site, no_stars
+from pytemplate_hub.site.learn import SITE_URL
 from pytemplate_hub.site.render import STATIC_DIR, TEMPLATE_DIR
+from pytemplate_hub.verify import entry_files
 
+REAL_INDEX = Path(__file__).resolve().parent.parent / "index"
 HOSTILE = "<script>alert('x')</script> & <img src=x onerror=alert(1)>"
 
 
@@ -114,25 +117,47 @@ def test_entry_text_is_escaped_everywhere(tmp_path: Path) -> None:
     assert "&lt;img src=x onerror=alert(1)&gt;" in page
 
 
-def test_every_relative_link_and_asset_exists(tmp_path: Path) -> None:
-    output = tmp_path / "site"
-    _build(_index(tmp_path, ("tools", _entry(_version(), name="Tools"))), output)
-
+def _assert_links_resolve(output: Path) -> None:
+    """Every relative link, and every link into ``SITE_URL``, names a built file and anchor."""
     pages = sorted(output.rglob("*.html"))
     assert len(pages) > 1
     for path in pages:
         page = _parse(path.read_text(encoding="utf-8"))
         assert page.refs, path
         for ref in page.refs:
-            if ref.startswith(("http://", "https://", "mailto:", "//")):
+            if ref.startswith(SITE_URL):
+                base, ref = output, ref.removeprefix(SITE_URL)
+            elif ref.startswith(("http://", "https://", "mailto:", "//")):
                 continue
+            else:
+                base = path.parent
             target, _, fragment = ref.partition("#")
             target = target.split("?", 1)[0]
-            linked = (path.parent / target).resolve() if target else path
+            if target == "" and base == output:
+                target = "index.html"
+            elif target.endswith("/"):
+                target += "index.html"
+            linked = (base / target).resolve() if target else path
             assert linked.is_file(), f"{ref} on {path.relative_to(output)} is missing"
             if fragment:
                 ids = _parse(linked.read_text(encoding="utf-8")).ids
                 assert fragment in ids, f"{ref} on {path.relative_to(output)} has no matching id"
+
+
+def test_every_relative_link_and_asset_exists(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version(), name="Tools"))), output)
+    _assert_links_resolve(output)
+
+
+def test_the_real_index_builds_offline_with_every_link_resolved(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    shown = build_site(REAL_INDEX, output, stars=no_stars, built_on="2026-11-25")
+
+    assert shown == len(entry_files(REAL_INDEX))
+    _assert_links_resolve(output)
+    for path in output.rglob("*.html"):
+        assert "stars unavailable" not in path.read_text(encoding="utf-8"), path
 
 
 def test_every_page_has_a_title(tmp_path: Path) -> None:
@@ -321,3 +346,125 @@ def test_rendered_pages_make_no_google_fonts_requests(tmp_path: Path) -> None:
     css = (output / "static" / "css" / "site.css").read_text(encoding="utf-8")
     assert "fonts.googleapis.com" not in css
     assert "Martian Mono" not in css
+
+
+def test_every_page_names_its_canonical_address_and_a_share_card(tmp_path: Path) -> None:
+    entry = _entry(_version(), name=HOSTILE, description=HOSTILE)
+    output = tmp_path / "site"
+    home = _build(_index(tmp_path, ("tools", entry)), output)
+    pack = (output / "templates" / "acme" / "tools" / "index.html").read_text(encoding="utf-8")
+
+    assert f'<link rel="canonical" href="{SITE_URL}">' in home
+    assert f'<meta property="og:url" content="{SITE_URL}templates/acme/tools/">' in pack
+    assert '<meta name="twitter:card" content="summary">' in pack
+    og_title = pack.split('<meta property="og:title" content="', 1)[1].split('"', 1)[0]
+    assert og_title.startswith("&lt;script&gt;alert")
+    assert "<script>alert" not in pack
+
+
+def test_the_404_page_links_absolutely_and_is_not_indexed(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+
+    page = (output / "404.html").read_text(encoding="utf-8")
+    assert '<meta name="robots" content="noindex">' in page
+    assert 'rel="canonical"' not in page
+    assert f'href="{SITE_URL}static/css/site.css"' in page
+    assert f'href="{SITE_URL}templates/index.html"' in page
+
+
+def test_the_sitemap_lists_every_page_once(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+
+    sitemap = (output / "sitemap.xml").read_text(encoding="utf-8")
+    locations = [part.split("</loc>", 1)[0] for part in sitemap.split("<loc>")[1:]]
+    pages = sorted(output.rglob("index.html"))
+    assert len(locations) == len(set(locations)) == len(pages)
+    assert f"{SITE_URL}templates/acme/tools/" in locations
+    assert SITE_URL in locations
+
+
+def test_a_tied_score_features_the_pack_with_more_categories(tmp_path: Path) -> None:
+    narrow = _entry(_version(), name="Alpha", description="One thing", categories=("worker",))
+    broad = _entry(_version(), name="Zulu", description="Two things", categories=("cli", "library"))
+    home = _build(_index(tmp_path, ("alpha", narrow), ("zulu", broad)), tmp_path / "site")
+
+    terminal = home.split('<div class="term"', 1)[1].split("</pre>", 1)[0]
+    assert "-h acme/zulu@v1.0.0" in terminal
+    assert 'aria-label="pytemplate hub home"' in home
+
+
+def test_no_page_or_logo_names_a_web_font(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+
+    for path in [*output.rglob("*.html"), *output.rglob("*.svg")]:
+        assert "Martian Mono" not in path.read_text(encoding="utf-8"), path
+
+
+def test_trust_badges_link_to_what_the_checks_mean(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+    catalog = (output / "templates" / "index.html").read_text(encoding="utf-8")
+    pack = (output / "templates" / "acme" / "tools" / "index.html").read_text(encoding="utf-8")
+
+    assert '<a class="badge" href="../learn/trust/index.html"' in catalog
+    assert '<a class="badge" href="../../../learn/trust/index.html"' in pack
+
+
+def test_reviewed_only_explains_that_no_pack_is_reviewed_yet(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+    catalog = (output / "templates" / "index.html").read_text(encoding="utf-8")
+
+    assert 'id="empty-reviewed" data-reviewed-total="0" hidden' in catalog
+    assert "No pack is reviewed yet" in catalog
+    assert 'id="show-listed"' in catalog
+
+
+def test_the_builder_offers_each_active_version_and_its_profiles(tmp_path: Path) -> None:
+    old = _version(
+        tag="v1.0.0",
+        commit="c" * 40,
+        digest="d" * 64,
+        profiles=(ProfileCheck(id="legacy", lifecycle="passed"),),
+    )
+    yanked = _version(tag="v1.1.0", commit="e" * 40, yanked="Broken")
+    new = _version(tag="v2.0.0")
+    _build(_index(tmp_path, ("tools", _entry(old, yanked, new))), tmp_path / "site")
+    page = _pack_page(tmp_path / "site")
+
+    picker = page.split('<select id="b-version">', 1)[1].split("</select>", 1)[0]
+    assert '<option value="v2.0.0" data-commit="' + "a" * 40 in picker
+    assert "v2.0.0 (latest)" in picker
+    assert 'value="v1.0.0" data-commit="' + "c" * 40 + '" data-digest="' + "d" * 64 in picker
+    assert 'data-profiles="legacy"' in picker
+    assert "v1.1.0" not in picker
+    profiles = page.split('<select id="b-profile">', 1)[1].split("</select>", 1)[0]
+    assert '<option value="tool">' in profiles
+    assert '<option value="legacy">legacy</option>' in profiles
+
+
+def test_a_single_version_has_no_picker_and_the_link_is_ready_without_scripts(
+    tmp_path: Path,
+) -> None:
+    _build(_index(tmp_path, ("tools", _entry(_version()))), tmp_path / "site")
+    page = _pack_page(tmp_path / "site")
+
+    assert 'id="b-version"' not in page
+    assert f'data-copy="{SITE_URL}templates/acme/tools/?profile=tool&amp;name=my-project"' in page
+    assert f'data-copy="{"a" * 40}" data-what="Commit"' in page
+    assert f'data-copy="{"b" * 64}" data-what="Digest"' in page
+    assert "<div data-no-builder>" in page
+
+
+def test_the_footer_links_the_machine_readable_data(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    home = _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+    pack = _pack_page(output)
+
+    for name in ("index.json", "index.schema.json", "llms.txt", "sitemap.xml"):
+        assert f'href="{name}"' in home
+        assert f'href="../../../{name}"' in pack
+    assert "Request a template" in home

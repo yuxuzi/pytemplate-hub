@@ -22,6 +22,7 @@
     <div class="fgroup">
       <h3 class="label">Trust</h3>
       <label class="fopt"><input type="checkbox" id="f-reviewed"><span>Reviewed only</span><span class="n" id="n-reviewed">{{ reviewed }}</span></label>
+      <a class="fnote" href="{{ links.trust }}">What listed and reviewed mean</a>
     </div>
     {% if python %}
     <div class="fgroup">
@@ -53,7 +54,7 @@
       <button class="btn filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="facets">Filters</button>
     </form>
     <div class="hints"><span>Try</span>{% for hint in hints %}<button class="hint" type="button" data-hint="{{ hint }}">{{ hint }}</button>{% endfor %}<span class="kbd-hint">Press <kbd>/</kbd> to search</span></div>
-    <div class="status"><span id="count" role="status">{{ cards|length }} of {{ cards|length }} packs · {{ profile_count }} profiles</span><span id="expand"></span><button class="clear" type="button" id="clear-inline" hidden>Clear filters</button></div>
+    <div class="status"><span id="count" role="status">{{ cards|length }} of {{ cards|length }} packs · {{ profile_count }} profiles</span><span id="expand"></span><span id="active"></span><button class="clear" type="button" id="clear-inline" hidden>Clear filters</button></div>
     <details class="rank">
       <summary>How ranking works</summary>
       <div class="body">
@@ -70,11 +71,11 @@ ties: name</pre>
 
     <div class="list" id="list">
       {% for card in cards %}
-      <article class="row" data-pack data-name="{{ card.search_name }}" data-id="{{ card.search_id }}" data-tags="{{ card.search_tags }}" data-text="{{ card.search_text }}" data-category="{{ card.categories|join(' ') }}" data-kind="{{ card.kinds|join(' ') }}" data-stack="{{ card.stack|join('|') }}" data-license="{{ card.license }}" data-python="{{ card.python|join(' ') }}" data-tier="{{ card.tier }}" data-stars="{{ card.stars or 0 }}" data-checked="{{ card.checked_on or '' }}" data-rec="{{ card.recommended }}" data-title="{{ card.name|lower }}">
+      <article class="row" data-pack data-name="{{ card.search_name }}" data-id="{{ card.search_id }}" data-tags="{{ card.search_tags }}" data-text="{{ card.search_text }}" data-category="{{ card.categories|join(' ') }}" data-kind="{{ card.kinds|join(' ') }}" data-stack="{{ card.stack|join('|') }}" data-license="{{ card.license }}" data-python="{{ card.python|join(' ') }}" data-tier="{{ card.tier }}" data-stars="{{ card.stars if card.stars is not none else '' }}" data-checked="{{ card.checked_on or '' }}" data-rec="{{ card.recommended }}" data-title="{{ card.name|lower }}">
         <div class="row-main">
           <div class="row-head">
             <a class="row-title" href="{{ card.owner }}/{{ card.pack_id }}/index.html">{{ card.name }}</a>
-            {% if card.tier == "reviewed" %}<span class="badge reviewed">Reviewed</span>{% else %}<span class="badge">Listed</span>{% endif %}
+            {% if card.tier == "reviewed" %}<a class="badge reviewed" href="{{ links.trust }}" title="What reviewed means">Reviewed</a>{% else %}<a class="badge" href="{{ links.trust }}" title="What listed means">Listed</a>{% endif %}
           </div>
           <div class="row-id"><a class="author-link" href="../authors/{{ card.owner }}/index.html">{{ card.owner }}</a>/{{ card.pack_id }}{% if card.categories %} · {{ card.category_labels|join(', ') }}{% endif %}</div>
           <p class="row-desc">{{ card.description }}</p>
@@ -89,7 +90,7 @@ ties: name</pre>
           <div><span class="pin">{{ card.tag }}</span></div>
           <dl class="facts">
             <dt>commit</dt><dd>{{ card.commit[:12] }}</dd>
-            <dt>stars</dt><dd>{{ card.stars if card.stars is not none else "unavailable" }}</dd>
+            {% if card.stars is not none %}<dt>stars</dt><dd>{{ card.stars }}</dd>{% endif %}
             <dt>license</dt><dd>{{ card.license }}</dd>
             <dt>checked</dt><dd>{{ card.checked_on or "not recorded" }}, {{ card.checked_with }}</dd>
           </dl>
@@ -103,9 +104,16 @@ ties: name</pre>
       {% endfor %}
     </div>
     <div class="empty" id="empty"{% if cards %} hidden{% endif %}>
-      <b>{% if cards %}No template matches{% else %}No packs are listed yet.{% endif %}</b>
-      <p>Try fewer words or another filter. If nobody has made it yet, ask for it: requests become the list of packs the hub wants.</p>
-      <div class="ctas"><button class="btn small" type="button" id="reset">Clear search and filters</button><a class="btn small" href="{{ links.request }}" rel="noopener">Request a template</a></div>
+      <div class="empty-body" id="empty-default">
+        <b>{% if cards %}No template matches{% else %}No packs are listed yet.{% endif %}</b>
+        <p>Try fewer words or another filter. If nobody has made it yet, ask for it: requests become the list of packs the hub wants.</p>
+        <div class="ctas"><button class="btn small" type="button" id="reset">Clear search and filters</button><a class="btn small" href="{{ links.request }}" rel="noopener">Request a template</a></div>
+      </div>
+      <div class="empty-body" id="empty-reviewed" data-reviewed-total="{{ reviewed }}" hidden>
+        <b>No pack is reviewed yet</b>
+        <p>Every pack here is listed: it passed the automated checks at its commit. A review is a maintainer reading that exact commit, and none has been recorded yet.</p>
+        <div class="ctas"><button class="btn small" type="button" id="show-listed">Show listed packs</button><a class="btn small" href="{{ links.trust }}">What the checks mean</a></div>
+      </div>
     </div>
   </div>
 </div>

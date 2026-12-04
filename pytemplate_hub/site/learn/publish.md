@@ -22,7 +22,9 @@ A pack can be listed only when all of these are true:
   are refused.
 - Each profile's `profile.toml` sets `name`, `description`, and `kind` (`cli`, `library`, or
   `service`). It may also set `supported_python`, `dependencies`, and `security_posture`. The hub
-  records these and checks them on every `verify`. Dependencies are recorded by name only.
+  records these and checks them on every `verify`. Dependencies are recorded by name only. List
+  the runtime libraries a profile adds, such as `fastapi` or `sqlalchemy`: the pack page shows each
+  profile's stack from its dependencies, and a profile that lists none shows no stack.
 - `pytemplate-pack.toml` must set `categories`: one or two ids from this fixed list, which decide
   where the site files the pack. It may also set `keywords`: up to 12 search words of up to 30
   lowercase characters, for search only.
@@ -220,3 +222,8 @@ named maintainer read the diff at that commit and recorded `reviewed_by`.
 Authors cannot claim it. The check fails any pull request that adds `reviewed_by`, so a maintainer
 adds it on purpose, after reading the code. A listed pack is not a reviewed pack, and neither tier
 means the pack is safe. See [What the checks mean](trust.md).
+
+To ask for a review, [open an issue on the hub](https://github.com/yuxuzi/pytemplate-hub/issues/new?title=Review%20request%3A%20)
+titled `Review request: <you>/<pack>@<tag>`. A review covers one tag; a later tag is listed, not
+reviewed, until someone reviews it too. Maintainers review when they can, and a request is not a
+promise of a review or of its result.

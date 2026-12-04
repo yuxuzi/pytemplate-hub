@@ -406,6 +406,8 @@ def _version_row(version: Version) -> VersionRow:
     return VersionRow(
         tag=version.tag,
         commit=version.commit,
+        digest=version.digest,
+        profiles=tuple(profile.id for profile in version.profiles),
         checked_on=version.checked_on.isoformat() if version.checked_on else None,
         checked_with=version.checked_with,
         license=version.license,

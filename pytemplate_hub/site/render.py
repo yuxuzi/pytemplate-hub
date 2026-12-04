@@ -16,11 +16,13 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from pytemplate_hub.schema import CATEGORIES
 from pytemplate_hub.site.learn import (
+    HUB_URL,
     LEARN_PATH,
     PAGES,
     PAGES_BY_SLUG,
@@ -33,16 +35,18 @@ from pytemplate_hub.site.learn import (
 PACKAGE_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = PACKAGE_DIR / "templates"
 STATIC_DIR = PACKAGE_DIR / "static"
-NEWEST_COUNT = 5
+NEWEST_COUNT = 4
 CATALOG_PATH = "templates/"
 AUTHORS_PATH = "authors/"
 BADGE_PATH = "badge/"
-HUB_URL = "https://github.com/yuxuzi/pytemplate-hub"
+NOT_FOUND_FILE = "404.html"
+SITEMAP_FILE = "sitemap.xml"
 UV_URL = "https://github.com/yuxuzi/pytemplate-uv"
 LINKS: dict[str, str] = {
     "contributing": f"{HUB_URL}/blob/main/CONTRIBUTING.md",
     "hub": HUB_URL,
     "request": f"{HUB_URL}/issues/new?title=Template%20request%3A%20",
+    "hub_issues": f"{HUB_URL}/issues",
     "whats_new": f"{UV_URL}/blob/main/CHANGELOG.md",
     "pytemplate_uv": UV_URL,
     "pytemplate_uv_issues": f"{UV_URL}/issues",
@@ -120,6 +124,8 @@ class VersionRow:
 
     tag: str
     commit: str
+    digest: str
+    profiles: tuple[str, ...]
     checked_on: str | None
     checked_with: str
     license: str
@@ -254,6 +260,17 @@ def _ordered(cards: Sequence[Card]) -> list[Card]:
     return sorted(cards, key=lambda card: (-card.recommended, card.name.lower()))
 
 
+def featured(cards: Sequence[Card]) -> Card | None:
+    """Return the pack the home page shows first: the best recommended score.
+
+    Scores often tie, for example before any pack has stars. A tie goes to the pack that spans
+    more categories, the more general starting point, then to the name. Nothing names a publisher.
+    """
+    if not cards:
+        return None
+    return min(cards, key=lambda c: (-c.recommended, -len(c.categories), c.name.lower()))
+
+
 def render_index(cards: Sequence[Card], built_on: str) -> str:
     """Render the home page for the listed packs."""
     tiles: list[dict[str, Any]] = [
@@ -264,11 +281,12 @@ def render_index(cards: Sequence[Card], built_on: str) -> str:
     return template.render(
         categories=tiles,
         cards=ordered,
-        featured=ordered[0] if ordered else None,
+        featured=featured(cards),
         newest_packs=newest(cards),
         profile_count=sum(len(card.profiles) for card in cards),
         links=links(""),
         root="",
+        page_url=SITE_URL,
         current="home",
         built_on=built_on,
     )
@@ -288,6 +306,7 @@ def render_catalog(cards: Sequence[Card], built_on: str) -> str:
         profile_count=sum(len(card.profiles) for card in cards),
         links=links(root),
         root=root,
+        page_url=SITE_URL + CATALOG_PATH,
         current="templates",
         built_on=built_on,
     )
@@ -311,18 +330,28 @@ def render_pack(card: Card, cards: Sequence[Card], built_on: str) -> str:
             other.name.lower(),
         ),
     )
+    # The builder offers every version that is not yanked, and every profile any of them has.
+    active = tuple(version for version in card.versions if not version.yanked)
+    names = {profile.id: profile.name for profile in card.profiles}
+    profile_ids = dict.fromkeys(
+        (*names, *(profile for version in active for profile in version.profiles))
+    )
+    builder_profiles = tuple((pid, names.get(pid)) for pid in profile_ids)
     badge_rel = f"{BADGE_PATH}{card.owner}/{card.pack_id}.svg"
     badge_url = f"{SITE_URL}{badge_rel}"
     pack_url = f"{SITE_URL}{card.path}"
     template = _environment().get_template("pack.html")
     return template.render(
         card=card,
+        active_versions=active,
+        builder_profiles=builder_profiles,
         similar=similar[:4],
         author_href=f"{root}{AUTHORS_PATH}{card.owner}/index.html",
         badge_href=f"{root}{badge_rel}",
         badge_markdown=f"[![Listed on pytemplate hub]({badge_url})]({pack_url})",
         links=links(root),
         root=root,
+        page_url=pack_url,
         current="templates",
         built_on=built_on,
     )
@@ -340,8 +369,34 @@ def render_author(owner: str, cards: Sequence[Card], built_on: str) -> str:
         profile_count=sum(len(card.profiles) for card in ordered),
         links=links(root),
         root=root,
+        page_url=SITE_URL + path,
         current="templates",
         built_on=built_on,
+    )
+
+
+def render_not_found(built_on: str) -> str:
+    """Render ``404.html``, which GitHub Pages serves for any missing path at any depth.
+
+    Its links are absolute, from ``SITE_URL``, because the page has no fixed place in the tree.
+    """
+    template = _environment().get_template("404.html")
+    return template.render(
+        links=links(SITE_URL),
+        root=SITE_URL,
+        page_url=None,
+        current=None,
+        built_on=built_on,
+    )
+
+
+def render_sitemap(paths: Iterable[str]) -> str:
+    """Render ``sitemap.xml`` for the site's pages, each given by its directory (``""`` is home)."""
+    urls = "".join(f"  <url><loc>{xml_escape(SITE_URL + path)}</loc></url>\n" for path in paths)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}</urlset>\n"
     )
 
 
@@ -419,6 +474,7 @@ def render_learn_page(page: Page, built_on: str) -> str:
         next_page=next_page,
         links=links(root),
         root=root,
+        page_url=page.url,
         current="publish" if page.slug == "publish" else "learn",
         built_on=built_on,
     )
@@ -432,36 +488,42 @@ def render_learn_index(built_on: str) -> str:
         pages=_pages(root),
         links=links(root),
         root=root,
+        page_url=SITE_URL + LEARN_PATH,
         current="learn",
         built_on=built_on,
     )
 
 
-def _write(output: Path, path: str, html: str) -> None:
+def _write(output: Path, path: str, html: str, written: list[str]) -> None:
     target = output / path / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(html, encoding="utf-8")
+    written.append(path)
 
 
 def _write_site(cards: Sequence[Card], built_on: str, output: Path) -> Path:
-    """Write every page, author page, pack badge, ``llms.txt``, and static files."""
+    """Write every page, author page, pack badge, ``llms.txt``, the sitemap, and static files."""
     output.mkdir(parents=True, exist_ok=True)
+    written: list[str] = []
+    _write(output, "", render_index(cards, built_on), written)
     index = output / "index.html"
-    index.write_text(render_index(cards, built_on), encoding="utf-8")
-    _write(output, CATALOG_PATH, render_catalog(cards, built_on))
+    _write(output, CATALOG_PATH, render_catalog(cards, built_on), written)
     by_owner: dict[str, list[Card]] = defaultdict(list)
     for card in cards:
-        _write(output, card.path, render_pack(card, cards, built_on))
+        _write(output, card.path, render_pack(card, cards, built_on), written)
         badge_file = output / BADGE_PATH / card.owner / f"{card.pack_id}.svg"
         badge_file.parent.mkdir(parents=True, exist_ok=True)
         badge_file.write_text(render_badge(card), encoding="utf-8")
         by_owner[card.owner].append(card)
     for owner, owner_cards in by_owner.items():
-        _write(output, f"{AUTHORS_PATH}{owner}/", render_author(owner, owner_cards, built_on))
-    _write(output, LEARN_PATH, render_learn_index(built_on))
+        author_page = render_author(owner, owner_cards, built_on)
+        _write(output, f"{AUTHORS_PATH}{owner}/", author_page, written)
+    _write(output, LEARN_PATH, render_learn_index(built_on), written)
     for page in PAGES:
-        _write(output, page.path, render_learn_page(page, built_on))
+        _write(output, page.path, render_learn_page(page, built_on), written)
     (output / "llms.txt").write_text(render_llms_txt(cards, built_on), encoding="utf-8")
+    (output / NOT_FOUND_FILE).write_text(render_not_found(built_on), encoding="utf-8")
+    (output / SITEMAP_FILE).write_text(render_sitemap(written), encoding="utf-8")
     target = output / "static"
     if target.exists():
         shutil.rmtree(target)

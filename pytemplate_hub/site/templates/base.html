@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Pytemplate Hub{% endblock %}</title>
 <meta name="description" content="{% block description %}Start a Python project from a template pack the hub checked at an exact commit.{% endblock %}">
+{% if page_url %}
+<link rel="canonical" href="{{ page_url }}">
+<meta property="og:url" content="{{ page_url }}">
+{% else %}
+<meta name="robots" content="noindex">
+{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pytemplate Hub">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="{{ root }}static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ root }}static/css/site.css">
 <script type="module" src="{{ root }}static/js/copy.js"></script>
@@ -15,7 +26,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site">
   <div class="wrap nav">
-    <a class="brand" href="{{ links.home }}" aria-label="pytemplate home"><svg width="140" height="37" viewBox="0 0 244 64" aria-hidden="true"><use href="#i-logo"/></svg></a>
+    <a class="brand" href="{{ links.home }}" aria-label="pytemplate hub home"><svg width="140" height="37" viewBox="0 0 244 64" aria-hidden="true"><use href="#i-logo"/></svg><span class="brand-hub" aria-hidden="true">hub</span></a>
     <nav class="navlinks" aria-label="Main">
       <a href="{{ links.templates }}"{% if current == "templates" %} aria-current="page"{% endif %}>Templates</a>
       <a href="{{ links.learn }}"{% if current == "learn" %} aria-current="page"{% endif %}>Learn</a>
@@ -27,6 +38,7 @@
         <svg width="15" height="15" aria-hidden="true"><use href="#i-search"/></svg>
         <input name="q" type="search" placeholder="Search templates" aria-label="Search templates" autocomplete="off">
       </form>
+      <a class="icon-btn nav-search-icon" href="{{ links.templates }}" aria-label="Search templates"><svg width="17" height="17" aria-hidden="true"><use href="#i-search"/></svg></a>
       {% endif %}
       <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme" aria-pressed="false">
         <svg class="icon-moon" width="17" height="17" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -41,12 +53,13 @@
 </main>
 <footer><div class="wrap foot">
   <div>
-    <a class="brand" href="{{ links.home }}"><svg width="140" height="37" viewBox="0 0 244 64" aria-hidden="true"><use href="#i-logo"/></svg></a>
+    <a class="brand" href="{{ links.home }}" aria-label="pytemplate hub home"><svg width="140" height="37" viewBox="0 0 244 64" aria-hidden="true"><use href="#i-logo"/></svg><span class="brand-hub" aria-hidden="true">hub</span></a>
     <p class="fine">Built on {{ built_on }}. No accounts, no analytics, static files only.</p>
   </div>
   <div><h3 class="label">Projects</h3><ul><li><a href="{{ links.pytemplate_uv }}" rel="noopener">pytemplate-uv</a></li><li><a href="{{ links.pypi }}" rel="noopener">PyPI</a></li><li><a href="{{ links.hub }}" rel="noopener">pytemplate-hub</a></li></ul></div>
   <div><h3 class="label">Learn</h3><ul><li><a href="{{ links.tutorial }}">Tutorial</a></li><li><a href="{{ links.learn }}">All guides</a></li><li><a href="{{ links.trust }}">What the checks mean</a></li></ul></div>
-  <div><h3 class="label">Community</h3><ul><li><a href="{{ links.authors }}">Publish a pack</a></li><li><a href="{{ links.pytemplate_uv_issues }}" rel="noopener">Issues</a></li><li><a href="{{ links.contributing }}" rel="noopener">Contribute to the hub</a></li></ul></div>
+  <div><h3 class="label">Community</h3><ul><li><a href="{{ links.authors }}">Publish a pack</a></li><li><a href="{{ links.request }}" rel="noopener">Request a template</a></li><li><a href="{{ links.hub_issues }}" rel="noopener">Hub issues</a></li><li><a href="{{ links.pytemplate_uv_issues }}" rel="noopener">pytemplate-uv issues</a></li><li><a href="{{ links.contributing }}" rel="noopener">Contribute to the hub</a></li></ul></div>
+  <div><h3 class="label">Data</h3><ul><li><a href="{{ root }}index.json">index.json</a></li><li><a href="{{ root }}index.schema.json">JSON Schema</a></li><li><a href="{{ root }}llms.txt">llms.txt</a></li><li><a href="{{ root }}sitemap.xml">Sitemap</a></li></ul></div>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

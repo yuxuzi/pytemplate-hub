@@ -15,7 +15,7 @@
       <div class="row-main">
         <div class="row-head">
           <a class="row-title" href="{{ root }}{{ card.path }}index.html">{{ card.name }}</a>
-          {% if card.tier == "reviewed" %}<span class="badge reviewed">Reviewed</span>{% else %}<span class="badge">Listed</span>{% endif %}
+          {% if card.tier == "reviewed" %}<a class="badge reviewed" href="{{ links.trust }}" title="What reviewed means">Reviewed</a>{% else %}<a class="badge" href="{{ links.trust }}" title="What listed means">Listed</a>{% endif %}
         </div>
         <div class="row-id">{{ card.identifier }}{% if card.categories %} · {{ card.category_labels|join(', ') }}{% endif %}</div>
         <p class="row-desc">{{ card.description }}</p>
@@ -30,7 +30,7 @@
         <div><span class="pin">{{ card.tag }}</span></div>
         <dl class="facts">
           <dt>commit</dt><dd>{{ card.commit[:12] }}</dd>
-          <dt>stars</dt><dd>{{ card.stars if card.stars is not none else "unavailable" }}</dd>
+          {% if card.stars is not none %}<dt>stars</dt><dd>{{ card.stars }}</dd>{% endif %}
           <dt>license</dt><dd>{{ card.license }}</dd>
           <dt>checked</dt><dd>{{ card.checked_on or "not recorded" }}, {{ card.checked_with }}</dd>
         </dl>
