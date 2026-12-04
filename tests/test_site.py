@@ -111,10 +111,13 @@ def test_page_loads_its_scripts_and_styles_from_the_site_only(tmp_path: Path) ->
     assert 'href="static/css/site.css"' in page
 
 
-def test_unknown_stars_are_labelled_rather_than_zero(tmp_path: Path) -> None:
+def test_unknown_stars_are_left_out_rather_than_shown_as_zero(tmp_path: Path) -> None:
     _, page, data = _build(_index(tmp_path, _version()), tmp_path)
 
-    assert "stars unavailable" in page
+    assert "stars unavailable" not in page
+    assert "<dt>stars</dt>" not in page
+    assert ">0 stars<" not in page
+    assert 'data-stars=""' in page
     assert data["packs"][0]["stars"] is None
 
 

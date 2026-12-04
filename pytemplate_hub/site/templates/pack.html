@@ -9,7 +9,7 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ links.templates }}">Templates</a><span>/</span><a href="{{ author_href }}">{{ card.owner }}</a><span>/</span><span>{{ card.pack_id }}</span></nav>
   <div class="pack-title">
     <h1>{{ card.name }}</h1>
-    {% if card.tier == "reviewed" %}<span class="badge reviewed">{{ card.tier_label }}</span>{% else %}<span class="badge">Listed</span>{% endif %}
+    {% if card.tier == "reviewed" %}<a class="badge reviewed" href="{{ links.trust }}" title="What reviewed means">{{ card.tier_label }}</a>{% else %}<a class="badge" href="{{ links.trust }}" title="What listed means">Listed</a>{% endif %}
   </div>
   <p class="desc">{{ card.description }}</p>
   <div class="pinbar">
@@ -17,7 +17,7 @@
     <span title="{{ card.commit }}">commit <code>{{ card.commit[:12] }}</code></span>
     <span title="{{ card.digest }}">digest <code>{{ card.digest[:12] }}…</code></span>
     <span>{{ card.license }}</span>
-    <span>{{ card.stars if card.stars is not none else "stars unavailable" }}{% if card.stars is not none %} stars{% endif %}</span>
+    {% if card.stars is not none %}<span>{{ card.stars }} stars</span>{% endif %}
     <a href="{{ card.repository }}" rel="noopener nofollow">Source</a>
     <a href="{{ card.repository }}/issues" rel="noopener nofollow">Issues</a>
   </div>

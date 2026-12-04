@@ -64,7 +64,8 @@ const packs = rows.map((row) => ({
   row,
   title: row.dataset.title,
   rec: Number(row.dataset.rec) || 0,
-  stars: Number(row.dataset.stars) || 0,
+  // An unknown count sorts below every known one, zero included.
+  stars: row.dataset.stars === "" ? -1 : Number(row.dataset.stars) || 0,
   checked: row.dataset.checked || "",
   tier: row.dataset.tier,
   python: (row.dataset.python || "").split(" ").filter(Boolean),
@@ -188,11 +189,18 @@ function render() {
   const expanded = tokens.filter((token) => SYNONYMS[token]).map((token) => `${token} → ${SYNONYMS[token].join(", ")}`);
   $("expand").textContent = expanded.length ? `Also matched: ${expanded.join("; ")}` : "";
   $("empty").hidden = shown.length > 0;
+  const noneReviewed = state.reviewed && $("empty-reviewed").dataset.reviewedTotal === "0";
+  $("empty-default").hidden = noneReviewed;
+  $("empty-reviewed").hidden = !noneReviewed;
 
   const active = FACETS.reduce((n, key) => n + state.picked[key].size, 0) + (state.reviewed ? 1 : 0) + (state.python ? 1 : 0);
   $("clear").hidden = active === 0;
   if ($("clear-inline")) $("clear-inline").hidden = active === 0;
   $("filter-toggle").textContent = active ? `Filters (${active})` : "Filters";
+  const picked = boxes.filter((box) => box.checked).map((box) => box.nextElementSibling.textContent);
+  if (state.reviewed) picked.push("Reviewed only");
+  if (state.python) picked.push(`Python ${state.python}`);
+  $("active").textContent = picked.length ? `Filtered by: ${picked.join(", ")}` : "";
   writeAddress();
 }
 
@@ -221,6 +229,7 @@ if (list) {
   }
   $("clear").addEventListener("click", () => { clearFilters(); render(); });
   if ($("clear-inline")) $("clear-inline").addEventListener("click", () => { clearFilters(); render(); });
+  $("show-listed").addEventListener("click", () => { state.reviewed = false; $("f-reviewed").checked = false; render(); });
   $("reset").addEventListener("click", () => { clearFilters(); state.q = ""; $("q").value = ""; render(); $("q").focus(); });
   for (const hint of document.querySelectorAll("[data-hint]")) {
     hint.addEventListener("click", () => { state.q = hint.dataset.hint; $("q").value = state.q; render(); $("q").focus(); });

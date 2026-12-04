@@ -156,6 +156,8 @@ def test_the_real_index_builds_offline_with_every_link_resolved(tmp_path: Path) 
 
     assert shown == len(entry_files(REAL_INDEX))
     _assert_links_resolve(output)
+    for path in output.rglob("*.html"):
+        assert "stars unavailable" not in path.read_text(encoding="utf-8"), path
 
 
 def test_every_page_has_a_title(tmp_path: Path) -> None:
@@ -399,3 +401,23 @@ def test_no_page_or_logo_names_a_web_font(tmp_path: Path) -> None:
 
     for path in [*output.rglob("*.html"), *output.rglob("*.svg")]:
         assert "Martian Mono" not in path.read_text(encoding="utf-8"), path
+
+
+def test_trust_badges_link_to_what_the_checks_mean(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+    catalog = (output / "templates" / "index.html").read_text(encoding="utf-8")
+    pack = (output / "templates" / "acme" / "tools" / "index.html").read_text(encoding="utf-8")
+
+    assert '<a class="badge" href="../learn/trust/index.html"' in catalog
+    assert '<a class="badge" href="../../../learn/trust/index.html"' in pack
+
+
+def test_reviewed_only_explains_that_no_pack_is_reviewed_yet(tmp_path: Path) -> None:
+    output = tmp_path / "site"
+    _build(_index(tmp_path, ("tools", _entry(_version()))), output)
+    catalog = (output / "templates" / "index.html").read_text(encoding="utf-8")
+
+    assert 'id="empty-reviewed" data-reviewed-total="0" hidden' in catalog
+    assert "No pack is reviewed yet" in catalog
+    assert 'id="show-listed"' in catalog
