@@ -50,3 +50,13 @@ license = "MIT"
 checked_with = "pytemplate-uv==3.6.0"
 checked_on = 2026-11-25
 profiles = [{ id = "agent-tool", lifecycle = "passed", name = "Quant-Agent-OS tool package", description = "A typed tool package for Quant-Agent-OS: one example tool, a registry, and contract tests.", kind = "library", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["pydantic", "quant-agent-os"], security_posture = "The example tool reads only its input. Declare a Permission for anything more; consequential permissions need per-call approval." }]
+
+[[versions]]
+tag = "v1.1.1"
+commit = "b3e82fdc8004f644b9bd1e8a5ed3488311eab2b8"
+digest = "89b796b76973afbe0439126a0639031defb276bc407a46317a491c244155a5be"
+pack_version = "1.1.1"
+license = "MIT"
+checked_with = "pytemplate-uv==3.7.1"
+checked_on = 2026-12-04
+profiles = [{ id = "agent-tool", lifecycle = "passed", name = "Quant-Agent-OS tool package", description = "A typed tool package for Quant-Agent-OS: one example tool, a registry, and contract tests.", kind = "library", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["pydantic", "quant-agent-os"], security_posture = "The example tool reads only its input. Declare a Permission for anything more; consequential permissions need per-call approval." }]
