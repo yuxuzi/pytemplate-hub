@@ -27,6 +27,7 @@ from pytemplate_hub.verify import (
     changed_claims,
     check_pack,
     entry_files,
+    listed_tags,
     verify_entry,
     yank_version,
 )
@@ -317,6 +318,28 @@ def test_verify_reports_a_deleted_tag(source: Path, fetcher: GitFetcher, tmp_pat
     git(source, "tag", "--delete", "v1.0.0")
 
     assert any("v1.0.0" in problem for problem in verify_entry(path, fetcher))
+
+
+def test_verify_leaves_out_known_tags(source: Path, fetcher: GitFetcher, tmp_path: Path) -> None:
+    """A pull request re-checks only new versions; a moved known tag waits for the full run."""
+    path = _add(tmp_path / "index", fetcher)
+    (source / "README.md").write_text("changed\n", encoding="utf-8")
+    commit_all(source)
+    git(source, "tag", "--force", "v1.0.0")
+
+    assert verify_entry(path, fetcher, known={"v1.0.0"}) == []
+    assert verify_entry(path, fetcher) != []
+
+
+def test_listed_tags_reads_the_base_entry_or_nothing(fetcher: GitFetcher, tmp_path: Path) -> None:
+    base, index = tmp_path / "base", tmp_path / "index"
+    listed = _add(base, fetcher)
+    path = index / listed.relative_to(base)
+    path.parent.mkdir(parents=True)
+    path.write_text(listed.read_text(encoding="utf-8"), encoding="utf-8")
+
+    assert listed_tags(base, index, path) == {"v1.0.0"}
+    assert listed_tags(tmp_path / "empty", index, path) == frozenset()
 
 
 def test_verify_skips_a_yanked_version(source: Path, fetcher: GitFetcher, tmp_path: Path) -> None:

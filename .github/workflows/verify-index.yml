@@ -42,6 +42,7 @@ jobs:
           # A base with no index yet has nothing to compare against.
           mkdir -p index
           uv run pytemplate_hub check-claims --base index --index ../head/index
-      - name: Check every listed version, running its lifecycle commands
+      - name: Check the versions the pull request adds, running their lifecycle commands
         working-directory: base
-        run: uv run pytemplate_hub verify --index ../head/index --run-lifecycle
+        # The listed versions are re-checked by verify-all.yml, weekly and on each push to main.
+        run: uv run pytemplate_hub verify --index ../head/index --base index --run-lifecycle
