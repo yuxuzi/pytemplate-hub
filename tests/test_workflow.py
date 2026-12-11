@@ -91,7 +91,20 @@ def test_check_claims_reads_the_head_index_as_data() -> None:
 
 
 def test_verify_reads_the_head_index_as_data() -> None:
-    assert "uv run pytemplate_hub verify --index ../head/index --run-lifecycle" in _steps()
+    command = "uv run pytemplate_hub verify --index ../head/index --base index --run-lifecycle"
+    assert command in _steps()
+
+
+FULL = Path(__file__).parent.parent / ".github" / "workflows" / "verify-all.yml"
+
+
+def test_the_full_run_reads_only_main_and_keeps_no_secrets() -> None:
+    """The pull request checks only new versions; this run re-checks every one, from main."""
+    text = FULL.read_text(encoding="utf-8")
+    assert "pull_request" not in text and "secrets." not in text
+    assert "permissions:\n  contents: read" in text and "persist-credentials: false" in text
+    assert "uv run pytemplate_hub verify --index index --run-lifecycle" in text
+    assert "schedule:" in text and "branches: [main]" in text
 
 
 PAGES = Path(__file__).parent.parent / ".github" / "workflows" / "pages.yml"

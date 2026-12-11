@@ -14,6 +14,7 @@ from pytemplate_hub.verify import (
     add_version,
     changed_claims,
     entry_files,
+    listed_tags,
     verify_entry,
     yank_version,
 )
@@ -102,6 +103,13 @@ def check_claims(
 def verify(
     index: IndexOption = Path("index"),
     run_lifecycle: LifecycleOption = False,
+    base: Annotated[
+        Path | None,
+        typer.Option(
+            help="Re-check only the versions this base index does not list, as a pull request "
+            "does; without it, every listed version is re-checked."
+        ),
+    ] = None,
 ) -> None:
     """Re-check every listed version; fail if a tag moved or a pack stopped passing."""
     if not index.is_dir():
@@ -111,13 +119,19 @@ def verify(
     problems = [
         problem
         for path in files
-        for problem in verify_entry(path, fetcher, run_lifecycle=run_lifecycle)
+        for problem in verify_entry(
+            path,
+            fetcher,
+            run_lifecycle=run_lifecycle,
+            known=listed_tags(base, index, path) if base is not None else (),
+        )
     ]
     for problem in problems:
         errors.print(problem, markup=False, soft_wrap=True)
     if problems:
         raise typer.Exit(1)
-    console.print(f"Verified {len(files)} entries.", markup=False, soft_wrap=True)
+    scope = " (only versions the base does not list)" if base is not None else ""
+    console.print(f"Verified {len(files)} entries{scope}.", markup=False, soft_wrap=True)
 
 
 @app.command()
