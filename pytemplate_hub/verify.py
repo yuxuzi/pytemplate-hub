@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version as installed_version
@@ -289,10 +289,14 @@ def yank_version(index: Path, owner: str, pack_id: str, tag: str, reason: str) -
     return path
 
 
-def verify_entry(path: Path, fetcher: GitFetcher, *, run_lifecycle: bool = False) -> list[str]:
+def verify_entry(
+    path: Path, fetcher: GitFetcher, *, run_lifecycle: bool = False, known: Collection[str] = ()
+) -> list[str]:
     """Return the problems found by re-checking every version that is not yanked.
 
     A moved tag, a changed file, a renamed pack, or a pack that stopped passing is a problem.
+    ``known`` names tags to leave out: on a pull request, the versions the base index already
+    lists, which the scheduled full run re-checks.
     """
     try:
         entry = load_entry(path)
@@ -300,7 +304,7 @@ def verify_entry(path: Path, fetcher: GitFetcher, *, run_lifecycle: bool = False
         return [str(error)]
     problems: list[str] = []
     for listed in entry.versions:
-        if listed.yanked is None:
+        if listed.yanked is None and listed.tag not in known:
             try:
                 problems += _verify_version(path, entry, listed, fetcher, run_lifecycle)
             except (FetchError, PackCheckError) as error:
@@ -352,6 +356,20 @@ def _verify_version(
         for name, was, now in expected
         if was is not None and was != now
     ]
+
+
+def listed_tags(base: Path, index: Path, path: Path) -> frozenset[str]:
+    """Return the tags ``base`` lists for the entry at ``path`` in ``index``; none if it has none.
+
+    An entry file the base cannot read lists nothing, so every version in it is checked.
+    """
+    previous = base / path.relative_to(index)
+    if not previous.is_file():
+        return frozenset()
+    try:
+        return frozenset(listed.tag for listed in load_entry(previous).versions)
+    except HubError:
+        return frozenset()
 
 
 def entry_files(index: Path) -> list[Path]:
