@@ -11,6 +11,7 @@ from markupsafe import escape
 from pytemplate_hub.errors import SiteError
 from pytemplate_hub.site import build_site, no_stars
 from pytemplate_hub.site.learn import PAGES, SOURCE_DIR, render_markdown, root_of, slugify
+from pytemplate_hub.site.render import asset
 
 
 def test_every_source_is_a_page_and_every_page_has_a_source() -> None:
@@ -126,7 +127,7 @@ def test_learn_pages_load_the_session_script(tmp_path: Path) -> None:
     build_site(tmp_path / "index", tmp_path / "site", stars=no_stars, built_on="2026-12-12")
     page = (tmp_path / "site" / "learn" / "tutorial" / "index.html").read_text(encoding="utf-8")
 
-    assert 'src="../../static/js/learn.js"' in page
+    assert f'src="../../{asset("js/learn.js")}"' in page
     assert "data-console" in page
 
 

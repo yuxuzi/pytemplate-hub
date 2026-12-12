@@ -185,12 +185,12 @@ def _console(content: str, title: str) -> str:
     body = "".join(_console_line(line) for line in lines)
     label = escape(title or "Terminal")
     return (
-        f'<figure class="console" data-console aria-label="Terminal session: {label}">'
+        f'<div class="console" role="group" data-console aria-label="Terminal session: {label}">'
         f'<div class="term-bar"><i></i><i></i><i></i><span>{label}</span>'
         '<button type="button" class="replay" data-replay hidden>Replay</button></div>'
         f"<pre>{body}</pre>"
         f'<button type="button" class="copy" data-copy="{escape(commands)}" '
-        'data-what="Commands">Copy</button></figure>\n'
+        'data-what="Commands">Copy</button></div>\n'
     )
 
 
