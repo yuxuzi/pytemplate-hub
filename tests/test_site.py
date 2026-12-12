@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import urllib.error
 import urllib.request
 from datetime import date
@@ -21,7 +22,7 @@ from pytemplate_hub.site import (
     hub_command,
     no_stars,
 )
-from pytemplate_hub.site.render import STATIC_DIR
+from pytemplate_hub.site.render import STATIC_DIR, asset
 
 ATTACK = '<script>alert(1)</script>" onmouseover="alert(2)'
 
@@ -104,11 +105,19 @@ def test_page_script_never_builds_html() -> None:
 def test_page_loads_its_scripts_and_styles_from_the_site_only(tmp_path: Path) -> None:
     _, page, _ = _build(_index(tmp_path, _version()), tmp_path)
 
-    assert 'src="static/js/spotlight.js"' in page
-    assert 'src="../static/js/catalog.js"' in page
-    assert 'src="../../../static/js/builder.js"' in page
+    assert f'src="{asset("js/spotlight.js")}"' in page
+    assert f'src="../{asset("js/catalog.js")}"' in page
+    assert f'src="../../../{asset("js/builder.js")}"' in page
     assert 'src="http' not in page
-    assert 'href="static/css/site.css"' in page
+    assert f'href="{asset("css/site.css")}"' in page
+
+
+def test_static_addresses_change_when_the_file_changes() -> None:
+    address = asset("css/site.css")
+
+    assert re.fullmatch(r"static/css/site\.css\?v=[0-9a-f]{10}", address)
+    assert asset("js/copy.js").startswith("static/js/copy.js?v=")
+    assert address.removeprefix("static/css/site.css?v=") != asset("js/copy.js")[-10:]
 
 
 def test_unknown_stars_are_left_out_rather_than_shown_as_zero(tmp_path: Path) -> None:

@@ -17,6 +17,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function initConsole(root) {
   const lines = Array.from(root.querySelectorAll(".ln"));
+  const pre = root.querySelector("pre");
   const replay = root.querySelector("[data-replay]");
   if (lines.length === 0 || !replay) return;
   for (const line of lines) {
@@ -25,6 +26,13 @@ function initConsole(root) {
   }
 
   let run = 0;
+
+  // A session taller than its box scrolls inside it; keep the newest line in sight.
+  function follow(line) {
+    if (!pre || pre.scrollHeight <= pre.clientHeight) return;
+    const bottom = line.offsetTop - pre.offsetTop + line.offsetHeight + 16;
+    if (bottom > pre.scrollTop + pre.clientHeight) pre.scrollTop = bottom - pre.clientHeight;
+  }
 
   function finish() {
     run += 1;
@@ -46,11 +54,13 @@ function initConsole(root) {
     replay.textContent = "Skip";
     replay.setAttribute("aria-label", "Skip to the end of this terminal session");
     for (const line of lines) line.classList.add("wait");
+    if (pre) pre.scrollTop = 0;
     for (const line of lines) {
       if (!current()) return;
       const text = line.querySelector(".cmd-text");
       if (!text) {
         line.classList.remove("wait");
+        follow(line);
         await sleep(OUTPUT_LINE_MS);
         continue;
       }
@@ -59,6 +69,7 @@ function initConsole(root) {
       text.textContent = "";
       line.classList.remove("wait");
       line.classList.add("typing");
+      follow(line);
       await sleep(AFTER_COMMAND_MS);
       for (let i = 1; i <= full.length; i += 1) {
         if (!current()) return;

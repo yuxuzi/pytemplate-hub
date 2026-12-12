@@ -608,13 +608,16 @@ details.rank pre { margin: 0; background: var(--rule-2); color: var(--ink); padd
   padding: 4px 10px; cursor: pointer; }
 .prose .code .copy:hover { border-color: var(--term-dim); }
 /* A terminal session (a ``console`` block): real text, replayed by learn.js. */
-.prose .console { position: relative; margin: 0 0 16px; background: var(--term); color: var(--term-fg);
+.prose .console { position: relative; margin: 0 0 16px; max-width: 100%; background: var(--term); color: var(--term-fg);
   border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
 .prose .console .term-bar { padding-right: 150px; min-height: 36px; }
+/* Lines wrap instead of scrolling sideways (a wrapped line indents), and a long session keeps a
+   terminal's height: it scrolls inside the box, and learn.js follows the newest line. */
 .prose .console pre { margin: 0; border-radius: 0; padding: 14px 16px 16px; font-size: 13px;
-  line-height: 1.6; background: none; }
-.prose .console .ln { display: block; min-height: 1.6em; }
-.prose .console .ln-cmd { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
+  line-height: 1.6; background: none; white-space: pre-wrap; overflow-wrap: anywhere;
+  overflow-x: hidden; overflow-y: auto; max-height: min(70vh, 34em); overscroll-behavior: contain; }
+.prose .console .ln { display: block; min-height: 1.6em; padding-left: 2ch; text-indent: -2ch; }
+@media (max-width: 760px) { .prose .console pre { font-size: 12px; padding-inline: 12px; } }
 .prose .console .cmd-text { color: #f4f8f5; }
 .prose .console.playing .ln.wait { visibility: hidden; }
 .prose .console .ln.typing::after { content: ""; display: inline-block; width: .6em; height: 1.15em;

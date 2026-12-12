@@ -10,7 +10,7 @@ from pathlib import Path
 from pytemplate_hub.schema import Entry, ProfileCheck, Version, dump_entry
 from pytemplate_hub.site import build_site, no_stars
 from pytemplate_hub.site.learn import SITE_URL
-from pytemplate_hub.site.render import STATIC_DIR, TEMPLATE_DIR
+from pytemplate_hub.site.render import STATIC_DIR, TEMPLATE_DIR, asset
 from pytemplate_hub.verify import entry_files
 
 REAL_INDEX = Path(__file__).resolve().parent.parent / "index"
@@ -95,7 +95,7 @@ def test_build_is_offline_and_writes_all_outputs(tmp_path: Path) -> None:
         assert (output / name).is_file(), name
     assert (output / "authors" / "acme" / "index.html").is_file()
     assert (output / "badge" / "acme" / "tools.svg").is_file()
-    for asset in (
+    for static_file in (
         "css/site.css",
         "js/copy.js",
         "js/spotlight.js",
@@ -103,7 +103,7 @@ def test_build_is_offline_and_writes_all_outputs(tmp_path: Path) -> None:
         "js/builder.js",
         "js/learn.js",
     ):
-        assert (output / "static" / asset).is_file(), asset
+        assert (output / "static" / static_file).is_file(), static_file
     assert (output / "static" / "favicon.svg").is_file()
     assert (output / "static" / "logo.svg").is_file()
 
@@ -370,7 +370,7 @@ def test_the_404_page_links_absolutely_and_is_not_indexed(tmp_path: Path) -> Non
     page = (output / "404.html").read_text(encoding="utf-8")
     assert '<meta name="robots" content="noindex">' in page
     assert 'rel="canonical"' not in page
-    assert f'href="{SITE_URL}static/css/site.css"' in page
+    assert f'href="{SITE_URL}{asset("css/site.css")}"' in page
     assert f'href="{SITE_URL}templates/index.html"' in page
 
 

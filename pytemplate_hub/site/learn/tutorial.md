@@ -26,18 +26,10 @@ If you prefer a `pytemplate` command, run `uv tool install pytemplate-uv`.
 $ uvx pytemplate-uv@latest create my-tool -y
 Created 'python' project at /home/you/code/my-tool
 Components: cli
-
-Next steps:
-  cd /home/you/code/my-tool
-  uv sync
-  uv run ruff check .
-  uv run ruff format --check .
-  uv run mypy my_tool
-  uv run pytest
+…
 $ cd my-tool
 $ uv sync
 Creating virtual environment at: .venv
-Resolved 26 packages in 299ms
 Installed 25 packages in 404ms
 …
 $ uv run pytest
@@ -45,15 +37,8 @@ tests/test_cli.py ....                                    [ 66%]
 tests/test_core.py ..                                     [100%]
 # a coverage table follows
 ============================== 6 passed in 0.57s ===============================
-$ uv run my_tool --help
- Usage: my_tool [OPTIONS] COMMAND [ARGS]...
-
- Command-line interface for my-tool.
-…
-╭─ Commands ──────────────────────────────────────────────────╮
-│ hello  Greet someone.                                       │
-│ info   Show project information.                            │
-╰─────────────────────────────────────────────────────────────╯
+$ uv run my_tool hello
+Hello, World!
 ```
 
 Press **Copy** to copy only the commands, or select any line of the session; **Replay** runs it

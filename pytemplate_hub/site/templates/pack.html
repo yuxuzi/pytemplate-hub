@@ -2,7 +2,7 @@
 {% block title %}{{ card.name }} · Pytemplate Hub{% endblock %}
 {% block description %}{{ card.description }}{% endblock %}
 {% block scripts %}
-<script type="module" src="{{ root }}static/js/builder.js"></script>
+<script type="module" src="{{ root }}{{ asset('js/builder.js') }}"></script>
 {% endblock %}
 {% block content %}
 <div class="pack-head"><div class="wrap">

@@ -2,7 +2,7 @@
 {% block title %}Templates · Pytemplate Hub{% endblock %}
 {% block description %}Every template pack listed on the hub, with search, filters, and a command pinned to the files the hub checked.{% endblock %}
 {% block scripts %}
-<script type="module" src="{{ root }}static/js/catalog.js"></script>
+<script type="module" src="{{ root }}{{ asset('js/catalog.js') }}"></script>
 {% endblock %}
 {% block content %}
 <div class="page-head"><div class="wrap">

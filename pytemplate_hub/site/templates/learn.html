@@ -2,7 +2,7 @@
 {% block title %}{{ page.title }} · Pytemplate Hub{% endblock %}
 {% block description %}{{ page.summary }}{% endblock %}
 {% block scripts %}
-<script type="module" src="{{ root }}static/js/learn.js"></script>
+<script type="module" src="{{ root }}{{ asset('js/learn.js') }}"></script>
 {% endblock %}
 {% block content %}
 <div class="wrap docs">

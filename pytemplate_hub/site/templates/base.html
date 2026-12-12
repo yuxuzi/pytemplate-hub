@@ -17,8 +17,8 @@
 <meta property="og:description" content="{{ self.description() }}">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="{{ root }}static/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{{ root }}static/css/site.css">
-<script type="module" src="{{ root }}static/js/copy.js"></script>
+<link rel="stylesheet" href="{{ root }}{{ asset('css/site.css') }}">
+<script type="module" src="{{ root }}{{ asset('js/copy.js') }}"></script>
 {% block scripts %}{% endblock %}
 </head>
 <body>
