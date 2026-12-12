@@ -101,6 +101,7 @@ def test_build_is_offline_and_writes_all_outputs(tmp_path: Path) -> None:
         "js/spotlight.js",
         "js/catalog.js",
         "js/builder.js",
+        "js/learn.js",
     ):
         assert (output / "static" / asset).is_file(), asset
     assert (output / "static" / "favicon.svg").is_file()

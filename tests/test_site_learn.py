@@ -90,6 +90,46 @@ def test_shell_blocks_get_a_copy_button_with_escaped_text() -> None:
     assert 'data-copy="echo &#34;&lt;x&gt;&#34; &amp;&amp; ls"' in html
 
 
+def test_a_console_block_is_a_session_whose_copy_button_holds_only_the_commands() -> None:
+    source = (
+        "```console ~/code\n"
+        "$ uvx tool create <app> -y\n"
+        "Created 'x' project\n"
+        "\n"
+        "# a note\n"
+        "$ cd app && uv run pytest\n"
+        "========= 3 passed in 0.1s =========\n"
+        "```\n"
+    )
+    html = render_markdown(source, "learn/").html
+
+    assert html.count("data-console") == 1
+    assert html.count('class="copy"') == 1
+    assert 'data-copy="uvx tool create &lt;app&gt; -y\ncd app &amp;&amp; uv run pytest"' in html
+    assert '<span class="cmd-text">uvx tool create &lt;app&gt; -y</span>' in html
+    assert html.count('class="ln ln-cmd"') == 2
+    assert '<span class="ln ln-out t-ok">Created &#39;x&#39; project</span>' in html
+    assert '<span class="ln ln-out"> </span>' in html
+    assert '<span class="ln ln-out t-d"># a note</span>' in html
+    assert '<span class="ln ln-out t-ok">========= 3 passed in 0.1s =========</span>' in html
+    assert "<span>~/code</span>" in html
+    assert "data-replay hidden" in html
+
+
+def test_a_console_block_without_a_command_fails_the_build() -> None:
+    with pytest.raises(SiteError, match="at least one command"):
+        render_markdown("```console\nonly output\n```\n", "learn/")
+
+
+def test_learn_pages_load_the_session_script(tmp_path: Path) -> None:
+    (tmp_path / "index").mkdir()
+    build_site(tmp_path / "index", tmp_path / "site", stars=no_stars, built_on="2026-12-12")
+    page = (tmp_path / "site" / "learn" / "tutorial" / "index.html").read_text(encoding="utf-8")
+
+    assert 'src="../../static/js/learn.js"' in page
+    assert "data-console" in page
+
+
 def test_wide_tables_scroll_in_their_own_box() -> None:
     html = render_markdown("| a |\n| --- |\n| b |\n", "learn/").html
 

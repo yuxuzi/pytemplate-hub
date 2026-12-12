@@ -22,13 +22,42 @@ If you prefer a `pytemplate` command, run `uv tool install pytemplate-uv`.
 
 ## 1. Generate a project from the bundled templates
 
-```bash
-uvx pytemplate-uv@latest create my-tool -y
-cd my-tool
-uv sync
-uv run pytest
-uv run my_tool --help
+```console ~/code
+$ uvx pytemplate-uv@latest create my-tool -y
+Created 'python' project at /home/you/code/my-tool
+Components: cli
+
+Next steps:
+  cd /home/you/code/my-tool
+  uv sync
+  uv run ruff check .
+  uv run ruff format --check .
+  uv run mypy my_tool
+  uv run pytest
+$ cd my-tool
+$ uv sync
+Creating virtual environment at: .venv
+Resolved 26 packages in 299ms
+Installed 25 packages in 404ms
+…
+$ uv run pytest
+tests/test_cli.py ....                                    [ 66%]
+tests/test_core.py ..                                     [100%]
+# a coverage table follows
+============================== 6 passed in 0.57s ===============================
+$ uv run my_tool --help
+ Usage: my_tool [OPTIONS] COMMAND [ARGS]...
+
+ Command-line interface for my-tool.
+…
+╭─ Commands ──────────────────────────────────────────────────╮
+│ hello  Greet someone.                                       │
+│ info   Show project information.                            │
+╰─────────────────────────────────────────────────────────────╯
 ```
+
+Press **Copy** to copy only the commands, or select any line of the session; **Replay** runs it
+again. The output above is from a real run, shortened where you see `…`.
 
 `create` used the default `python` profile, and `-y` accepted the defaults instead of asking. The
 project comes with ruff, strict mypy, pytest, a GitHub Actions workflow, and an `AGENTS.md` for
@@ -70,9 +99,29 @@ Then ask pytemplate-uv what the pack offers and what it would write. `-h` is sho
 names the listed pack and tag, and pytemplate-uv reads the commit and digest the hub checked from
 the hub's index, so you inspect exactly the files the hub checked. Neither command writes anything:
 
-```bash
-uvx pytemplate-uv@latest list-profiles -h yuxuzi/pytemplate-starters@v1.0.0
-uvx pytemplate-uv@latest plan --name hello-cli -h yuxuzi/pytemplate-starters@v1.0.0 -p cli
+```console ~/code
+$ uvx pytemplate-uv@latest list-profiles -h yuxuzi/pytemplate-starters@v1.0.0
+Using yuxuzi/pytemplate-starters v1.0.0 (commit 2886e57, digest 92571614…), listed on the hub, not reviewed.
+# a table of the pack's profiles: cli, library, and script
+$ uvx pytemplate-uv@latest plan --name hello-cli -h yuxuzi/pytemplate-starters@v1.0.0 -p cli
+Using yuxuzi/pytemplate-starters v1.0.0 (commit 2886e57, digest 92571614…), listed on the hub, not reviewed.
+Plan for 'cli' at /home/you/code/hello-cli
+Components: none
+Dependencies: typer>=0.12
+Dependency group 'dev': mypy>=1.11, pytest>=8.0, ruff>=0.6
+Files (12):
+  .copier-answers.yml
+  .gitignore
+  .pytemplate.toml
+  AGENTS.md
+  CLAUDE.md
+  README.md
+  hello_cli/__init__.py
+  hello_cli/cli.py
+  hello_cli/core.py
+  pyproject.toml
+  tests/test_cli.py
+  tests/test_core.py
 ```
 
 `plan` lists the files and the dependencies the project would get. `-h` needs pytemplate-uv 3.5 or
@@ -82,11 +131,20 @@ later, and `--help` still prints help.
 
 Use the same short form to create the project:
 
-```bash
-uvx pytemplate-uv@latest create hello-cli -h yuxuzi/pytemplate-starters@v1.0.0 -p cli -y
-cd hello-cli
-uv sync
-uv run pytest
+```console ~/code
+$ uvx pytemplate-uv@latest create hello-cli -h yuxuzi/pytemplate-starters@v1.0.0 -p cli -y
+Using yuxuzi/pytemplate-starters v1.0.0 (commit 2886e57, digest 92571614…), listed on the hub, not reviewed.
+Created 'cli' project at /home/you/code/hello-cli
+Components: none
+…
+$ cd hello-cli
+$ uv sync
+Installed 23 packages in 15ms
+…
+$ uv run pytest
+tests/test_cli.py ......                                  [ 66%]
+tests/test_core.py ...                                    [100%]
+============================== 9 passed in 0.47s ===============================
 ```
 
 Leave off `@v1.0.0` to take the newest version that is not yanked, and leave off `-p` to be asked

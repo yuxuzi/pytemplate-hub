@@ -6,6 +6,13 @@ data; it renders with raw HTML turned off, so HTML written in a source shows as 
 
 A link to another page is written as its source file, such as ``publish.md#2-tag-a-release``, and
 becomes a relative link to that page; a link to an unknown page fails the build.
+
+A ``console`` block shows a terminal session: lines that start with ``$ `` are commands, and every
+other line is their output. Its copy button copies only the commands. The page's script replays
+the session, typing each command and then showing its output, but every line is real text in the
+page, so it reads, selects, and copies without the script. Output lines that start with ``# `` or
+are ``…`` are dimmed notes, and lines that report success (``Created …``, ``N passed``) are green.
+Words after ``console`` in the fence name the terminal's title, such as ``~/code``.
 """
 
 from __future__ import annotations
@@ -30,6 +37,9 @@ LEARN_PATH = "learn/"
 _PAGE_LINK = re.compile(r"^([a-z0-9-]+)\.md(#[a-z0-9-]*)?$")
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:")
 _COPY_LANGUAGES = frozenset({"bash", "sh", "shell"})
+_CONSOLE_LANGUAGE = "console"
+_PROMPT = "$ "
+_SUCCESS = re.compile(r"^(Created |All checks passed|Success: )|^=* ?\d+ passed\b")
 
 
 @dataclass(frozen=True)
@@ -150,10 +160,49 @@ def slugify(text: str) -> str:
     return kept.replace(" ", "-")
 
 
+def _console_line(line: str) -> str:
+    if line.startswith(_PROMPT):
+        command = escape(line[len(_PROMPT) :])
+        return (
+            '<span class="ln ln-cmd"><span class="t-p" aria-hidden="true">$ </span>'
+            f'<span class="cmd-text">{command}</span></span>'
+        )
+    kind = ""
+    if line.startswith("# ") or line.strip() == "…":
+        kind = " t-d"
+    elif _SUCCESS.match(line):
+        kind = " t-ok"
+    # A blank line keeps a space, so a selection copies it as a line of its own.
+    return f'<span class="ln ln-out{kind}">{escape(line) or " "}</span>'
+
+
+def _console(content: str, title: str) -> str:
+    """Render a terminal session: real text, with commands marked for the replay script."""
+    lines = content.rstrip("\n").split("\n")
+    commands = "\n".join(line[len(_PROMPT) :] for line in lines if line.startswith(_PROMPT))
+    if not commands:
+        raise SiteError("A console block needs at least one command line starting with '$ '.")
+    body = "".join(_console_line(line) for line in lines)
+    label = escape(title or "Terminal")
+    return (
+        f'<figure class="console" data-console aria-label="Terminal session: {label}">'
+        f'<div class="term-bar"><i></i><i></i><i></i><span>{label}</span>'
+        '<button type="button" class="replay" data-replay hidden>Replay</button></div>'
+        f"<pre>{body}</pre>"
+        f'<button type="button" class="copy" data-copy="{escape(commands)}" '
+        'data-what="Commands">Copy</button></figure>\n'
+    )
+
+
 def _fence(tokens: Sequence[Token], index: int, default: str) -> str:
-    """Wrap a shell block with a copy button, whose text is the block's commands."""
+    """Wrap a shell block with a copy button, whose text is the block's commands.
+
+    A ``console`` block becomes a terminal session; see the module's docstring.
+    """
     token = tokens[index]
-    language = token.info.strip().split(" ")[0]
+    language, _, title = token.info.strip().partition(" ")
+    if language == _CONSOLE_LANGUAGE:
+        return _console(token.content, title.strip())
     if language not in _COPY_LANGUAGES:
         return default
     return (
