@@ -9,11 +9,13 @@ index. The Learn pages hold only the hub's own Markdown, rendered by ``learn`` w
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 import tempfile
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape as xml_escape
@@ -198,13 +200,26 @@ class Facet:
     options: tuple[Option, ...]
 
 
+@cache
+def asset(path: str) -> str:
+    """Return a static file's address under the site's root, versioned by its content.
+
+    A changed file gets a new address, so a browser or CDN never pairs a new page with an old
+    stylesheet or script. Raises ``FileNotFoundError`` for a file that does not exist.
+    """
+    digest = hashlib.sha256((STATIC_DIR / path).read_bytes()).hexdigest()[:10]
+    return f"static/{path}?v={digest}"
+
+
 def _environment() -> Environment:
-    return Environment(
+    environment = Environment(
         loader=FileSystemLoader(TEMPLATE_DIR),
         autoescape=select_autoescape(enabled_extensions=("html", "svg"), default_for_string=True),
         trim_blocks=True,
         lstrip_blocks=True,
     )
+    environment.globals["asset"] = asset
+    return environment
 
 
 def newest(cards: Sequence[Card]) -> list[Card]:
