@@ -303,6 +303,45 @@ def test_hero_features_the_highest_ranked_pack(tmp_path: Path) -> None:
     assert "acme/beta@v1.0.0" in hero
 
 
+def test_the_home_page_lists_general_packs_before_domain_packs(tmp_path: Path) -> None:
+    domain = _entry(
+        _version(checked_on=date(2026, 11, 20)), name="Domain pack", categories=("quant",)
+    )
+    keyword = _entry(
+        _version(checked_on=date(2026, 11, 19)),
+        name="Keyword pack",
+        categories=("ai",),
+        keywords=("quant",),
+    )
+    general = _entry(_version(checked_on=date(2026, 11, 1)), name="General pack")
+    index = _index(tmp_path, ("domain", domain), ("keyword", keyword), ("general", general))
+    page = _build(index, tmp_path / "site")
+
+    start = page.split('aria-label="3 of 3', 1)[1].split("</section>", 1)[0]
+    assert start.index("General pack") < start.index("Domain pack")
+    assert start.index("General pack") < start.index("Keyword pack")
+    assert start.index("Domain pack") < start.index("Keyword pack")
+
+
+def test_hero_features_a_general_pack_over_a_higher_ranked_domain_pack(tmp_path: Path) -> None:
+    domain = _entry(_version(reviewed_by="octocat"), name="Domain", categories=("quant",))
+    general = _entry(
+        _version(profiles=(ProfileCheck(id="tool", lifecycle="not-run"),)), name="General"
+    )
+    page = _build(_index(tmp_path, ("domain", domain), ("general", general)), tmp_path / "site")
+
+    hero = page.split('id="slide-0"', 1)[1].split('id="slide-1"', 1)[0]
+    assert "acme/general@v1.0.0" in hero
+
+
+def test_hero_features_a_domain_pack_when_no_general_pack_is_listed(tmp_path: Path) -> None:
+    domain = _entry(_version(), name="Domain", categories=("quant",))
+    page = _build(_index(tmp_path, ("domain", domain)), tmp_path / "site")
+
+    hero = page.split('id="slide-0"', 1)[1].split('id="slide-1"', 1)[0]
+    assert "acme/domain@v1.0.0" in hero
+
+
 def test_author_page_badge_and_llms_txt_are_written_and_escaped(tmp_path: Path) -> None:
     entry = _entry(_version(tag="v1.0.0"), name=HOSTILE, description=HOSTILE, categories=("cli",))
     output = tmp_path / "site"
