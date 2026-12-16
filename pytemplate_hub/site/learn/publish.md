@@ -166,7 +166,7 @@ commit = "<40-character commit SHA>"
 digest = "<SHA-256 over every file's path and bytes>"
 pack_version = "1.0.0"
 license = "MIT"                          # your --license declaration
-checked_with = "pytemplate-uv==3.5.0"    # the pytemplate-uv that checked it
+checked_with = "pytemplate-uv==3.8.1"    # the pytemplate-uv that checked it
 checked_on = 2026-11-24                  # the day add ran
 profiles = [{ id = "tool", lifecycle = "not-run", name = "Sample tool", description = "A small package.", kind = "library", supported_python = ["3.11", "3.12"], dependencies = ["pytest"], security_posture = "Rendering contacts no service." }]
 ```
