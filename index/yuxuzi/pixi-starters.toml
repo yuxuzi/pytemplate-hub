@@ -1,0 +1,16 @@
+format = 1
+repository = "https://github.com/yuxuzi/pixi-starters"
+name = "Python starters for pixi and uv"
+description = "A Typer command-line app or a typed library whose pyproject.toml works with both pixi (conda-forge) and uv, with matching tasks and CI for each."
+categories = ["cli", "library"]
+keywords = ["pixi", "conda", "conda-forge", "uv", "starter", "cli", "library", "typer", "typed"]
+
+[[versions]]
+tag = "v1.0.0"
+commit = "f8b50c2f1d08bf13429e1664d725552efa8f9d92"
+digest = "509ce737a98760b5486a84e0af8216dcd4336a8ce893516620668d0cffbfba3f"
+pack_version = "1.0.0"
+license = "MIT"
+checked_with = "pytemplate-uv==3.8.1"
+checked_on = 2026-12-16
+profiles = [{ id = "cli", lifecycle = "not-run", name = "Typer command-line app", description = "A Typer app with two subcommands, --version, plain output, and CliRunner tests, plus pixi tasks and CI for both pixi and uv.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["typer"], security_posture = "No network access, secrets, or services are needed. The app reads only its command-line arguments. The CI workflow uses GitHub Actions with read-only repository permissions. The checks do not scan dependencies or code for security problems." }, { id = "library", lifecycle = "not-run", name = "Typed library", description = "A typed library for PyPI: py.typed, a small __all__ API, docstrings, a changelog, pixi tasks, and a CI workflow that runs the checks with both uv and pixi.", kind = "library", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = [], security_posture = "No network access, secrets, or services are needed. The CI workflow uses GitHub Actions with read-only repository permissions. The checks do not scan dependencies or code for security problems." }]
