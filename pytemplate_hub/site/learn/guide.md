@@ -8,10 +8,11 @@ type-checking, and tests from its first commit. This page covers every command a
 
 ## Install
 
-No installation is needed: `uvx` runs the latest release.
+No installation is needed: `uvx pytemplate-uv@latest` runs the latest release. Without `@latest`,
+`uvx` can reuse an older version it has cached.
 
 ```bash
-uvx pytemplate-uv --help
+uvx pytemplate-uv@latest --help
 ```
 
 To install the `pytemplate` command:
@@ -65,7 +66,7 @@ The last command fails with `Component 'auth' needs one of: auth-api-key, auth-o
 create`:
 
 ```bash
-uvx --from pytemplate-uv create-project pricing-api -p fastapi -y
+uvx --from pytemplate-uv@latest create-project pricing-api -p fastapi -y
 ```
 
 ## Profiles and components

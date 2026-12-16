@@ -48,11 +48,11 @@
       </div>
     </div>
 
-    <div class="slide" id="slide-1" data-slide role="tabpanel" aria-roledescription="slide" aria-label="2 of 3: New in 3.7" hidden>
+    <div class="slide" id="slide-1" data-slide role="tabpanel" aria-roledescription="slide" aria-label="2 of 3: New in 3.8" hidden>
       <div class="slide-copy">
-        <span class="eyebrow"><span class="dot"></span>Release · pytemplate-uv 3.7</span>
-        <h2 class="h1">One short command for any listed pack.</h2>
-        <p class="lede"><code>-h owner/pack@tag</code> reads the commit and digest the hub checked, and refuses the pack if anything changed. Packs declare fixed categories validated by both tools.</p>
+        <span class="eyebrow"><span class="dot"></span>Release · pytemplate-uv 3.8</span>
+        <h2 class="h1">Find a pack, make one, check it.</h2>
+        <p class="lede"><code>search</code> finds listed packs, <code>pack init</code> and <code>pack from-project</code> start a pack from a template or your own project, and <code>pack check</code> runs the hub's checks before you tag. <code>-h owner/pack@tag</code> still refuses a pack whose commit or digest changed.</p>
         <div class="ctas">
           <a class="btn primary" href="{{ links.guide }}">Using pytemplate-uv</a>
           <a class="btn" href="{{ links.whats_new }}" rel="noopener">Changelog</a>
@@ -60,12 +60,12 @@
       </div>
       <div class="stage">
         <div class="release">
-          <div class="release-head"><b>pytemplate-uv</b><span class="pin">v3.7</span></div>
+          <div class="release-head"><b>pytemplate-uv</b><span class="pin">v3.8</span></div>
           {% set ex_pack = featured.identifier|lower if featured else "acme/sample-pack" %}
           {% set ex_tag = featured.tag if featured else "v1.0.0" %}
           {% set ex_prof = featured.profiles[0].id if featured and featured.profiles else "tool" %}
-          <div class="term"><pre><span class="t-p">$</span> uvx pytemplate-uv@latest list-profiles \
-    -h {{ ex_pack }}@{{ ex_tag }}
+          <div class="term"><pre><span class="t-p">$</span> uvx pytemplate-uv@latest search cli typer
+<span class="t-p">$</span> uvx pytemplate-uv@latest pack check ./my-pack
 <span class="t-p">$</span> uvx pytemplate-uv@latest plan --name my-app \
     -h {{ ex_pack }}@{{ ex_tag }} -p {{ ex_prof }}
 <span class="t-p">$</span> uvx pytemplate-uv@latest create my-app \
@@ -102,7 +102,7 @@
     <div class="spot-nav">
       <div class="spot-tabs" role="tablist" aria-label="Spotlight slides">
         <button class="spot-tab" role="tab" type="button" id="tab-0" data-tab aria-controls="slide-0" aria-selected="true"><span class="bar"></span><small>01</small>Own your code</button>
-        <button class="spot-tab" role="tab" type="button" id="tab-1" data-tab aria-controls="slide-1" aria-selected="false" tabindex="-1"><span class="bar"></span><small>02</small>New in 3.7</button>
+        <button class="spot-tab" role="tab" type="button" id="tab-1" data-tab aria-controls="slide-1" aria-selected="false" tabindex="-1"><span class="bar"></span><small>02</small>New in 3.8</button>
         <button class="spot-tab" role="tab" type="button" id="tab-2" data-tab aria-controls="slide-2" aria-selected="false" tabindex="-1"><span class="bar"></span><small>03</small>Start here</button>
       </div>
       <button class="icon-btn" id="spot-pause" type="button" aria-pressed="false" aria-label="Pause the spotlight">
