@@ -1,0 +1,16 @@
+format = 1
+repository = "https://github.com/yuxuzi/quant-data"
+name = "Quant-Agent-OS data quality"
+description = "A data-quality project for a firm's own files: ingest each delivery as a read-only original, fix it into versions, check it against saved rules, and report what was found."
+categories = ["quant"]
+keywords = ["data", "quality", "cleaning", "checks", "vendor", "versions", "reports"]
+
+[[versions]]
+tag = "v1.0.0"
+commit = "a50f348828f8586297af55ba13d2e9f832f4ca27"
+digest = "7367a95d36afefcc8a8d52a59486ab4bfbf36f4ced8fe3d039114d4b122e8196"
+pack_version = "1.0.0"
+license = "MIT"
+checked_with = "pytemplate-uv==3.8.1"
+checked_on = 2026-12-17
+profiles = [{ id = "data-quality", lifecycle = "passed", name = "Data quality project", description = "One project for a firm's data: ingest each delivery as a read-only original, fix it into versions, check it against saved rules, and write an HTML and a JSON report, on Quant Toolbox's cleaning and quality checks.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["quant-toolbox", "pyarrow", "typer"], security_posture = "Reads the files a firm's inbox holds and writes only under the project's data and reports folders; no network, no orders, no credentials in the project. A delivery is copied, never changed." }]
