@@ -50,6 +50,8 @@ uvx pytemplate-uv@latest pack check ./my-pack --lifecycle --forbid old-project-n
   name that should not survive, such as the original project's name.
 - The check reports every problem at once. It also warns when a profile has no `AGENTS.md`, or when
   the `AGENTS.md` does not list its lifecycle commands. Warnings do not fail the check.
+- The check fails a pack whose generated projects ship AI-tool hooks, settings that run commands,
+  or broad permissions (see [Publish](publish.md)). Do not add them to a pack.
 
 ## 5. Render under a new name
 

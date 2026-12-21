@@ -19,6 +19,20 @@ component once, and reports every problem it finds, not only the first. It exits
 no errors. Warnings do not fail it, but the hub requires a license file, which the check reports as
 a warning.
 
+From pytemplate-uv 3.8.2, `pack check` also reads the AI-tool configuration each rendered project
+would carry: `.claude/settings.json`, `.mcp.json`, `.cursor/`, `.vscode/`, `.gemini/settings.json`,
+and `.codex/config.toml`. AI tools act on these files as soon as a project is opened, so the check
+fails a pack that ships any of these:
+
+- hooks, or settings that run a command, such as `statusLine`, `apiKeyHelper`, Codex `notify`, or a
+  VS Code task that runs when the folder opens (`agent-hook`);
+- broad or bypassing permissions, such as `Bash(*)`, `bypassPermissions`, Codex
+  `danger-full-access`, or VS Code auto-approval (`agent-permission`).
+
+It warns about an MCP server not started with `uv` or `uvx` (`agent-mcp-command`) and a literal
+secret in an MCP server's `env` (`agent-mcp-secret`). Ship instructions, such as `AGENTS.md`,
+instead of settings that act.
+
 `--lifecycle` also runs each profile's lifecycle commands, such as `uv sync` and `uv run pytest`.
 That **runs your pack's code**, so use it on a pack you trust, on a machine you trust. Without it,
 rendering runs none of the pack's code.
