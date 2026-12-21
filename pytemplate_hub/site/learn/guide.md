@@ -204,6 +204,14 @@ Every generated project carries an `AGENTS.md`: its commands, layout, convention
 rules, for any agent that reads the [AGENTS.md](https://agents.md) format. `CLAUDE.md` is a one-line
 import of it, so Claude Code reads the same text.
 
+Its `## Review guidelines` section lists rules for the profile and the components you chose, such
+as read-only MCP tools or separate request and response schemas. Codex code review looks for that
+heading, Copilot code review reads `AGENTS.md`, and Claude Code reads it through `CLAUDE.md`, so
+their built-in reviewers check your project's own rules.
+
+When you create a project from a template pack, pytemplate warns about any AI-tool settings in it
+that run commands or grant broad permissions, before you open the project in an AI tool.
+
 To build something an agent can call, add `mcp` to a `python` project:
 
 ```bash
