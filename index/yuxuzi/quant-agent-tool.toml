@@ -130,3 +130,13 @@ license = "MIT"
 checked_with = "pytemplate-uv==3.8.1"
 checked_on = 2026-12-17
 profiles = [{ id = "agent-tool", lifecycle = "passed", name = "Quant-Agent-OS tool package", description = "A typed tool package for Quant-Agent-OS: one example tool, a registry, and contract tests.", kind = "library", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["pydantic", "quant-agent-os"], security_posture = "The example tool reads only its input. Declare a Permission for anything more; consequential permissions need per-call approval." }]
+
+[[versions]]
+tag = "v2.0.0"
+commit = "a79df2e111bcb4f10360db31ce4bb62eb440f718"
+digest = "72d2812f86d75379d6582078fa0e25299a2c4c1229502c4c938a919fdc62125c"
+pack_version = "2.0.0"
+license = "MIT"
+checked_with = "pytemplate-uv==3.8.1"
+checked_on = 2026-12-22
+profiles = [{ id = "agent-tool", lifecycle = "passed", name = "Quant-Agent-OS tool package", description = "A typed tool package for Quant-Agent-OS: one example function, exposed on a FirmApp, with contract tests.", kind = "library", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["pydantic", "quant-agent-os"], security_posture = "The example tool reads only its input. Declare a Permission for anything more; consequential permissions need per-call approval." }, { id = "firm-server", lifecycle = "passed", name = "Firm server", description = "A firm's one Quant-Agent-OS server: the list of apps it serves, its datasets, settings, a Dockerfile, and a smoke test that serves every listed app offline.", kind = "service", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["quant-agent-os"], security_posture = "Serves only the apps listed in server.py, with the platform's keys, permissions, access rules, and audit. Nothing is discovered or loaded from a setting, and no tool is added beyond the listed apps." }]
