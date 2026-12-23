@@ -24,3 +24,13 @@ license = "MIT"
 checked_with = "pytemplate-uv==3.8.1"
 checked_on = 2026-12-22
 profiles = [{ id = "strategy-store", lifecycle = "passed", name = "Strategy store project", description = "A firm's own strategies: each a module with a STRATEGY that follows Quant Toolbox's protocol, checked by a contract test, listed in STRATEGIES.md, and optionally served through FirmApp.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["quant-toolbox", "numpy", "scipy", "typer", "quant-agent-os"], security_posture = "Computes weights and walk-forward backtests from a returns file the firm gives it, and writes only STRATEGIES.md and the reports it is asked for; no network, no orders, no credentials in the project. Its results are research, not orders." }]
+
+[[versions]]
+tag = "v2.0.1"
+commit = "dcb85fc7a97feb09a8500e1af62e48a82b3f8f34"
+digest = "8350526459972bfef86de33cdfcdd3d9a873f3901632b8b10f6905ec25a7a16b"
+pack_version = "2.0.1"
+license = "MIT"
+checked_with = "pytemplate-uv==3.8.1"
+checked_on = 2026-12-23
+profiles = [{ id = "strategy-store", lifecycle = "passed", name = "Strategy store project", description = "A firm's own strategies: each a module with a STRATEGY that follows Quant Toolbox's protocol, checked by a contract test, listed in STRATEGIES.md, and optionally served through FirmApp.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["quant-toolbox", "numpy", "scipy", "typer", "quant-agent-os"], security_posture = "Computes weights and walk-forward backtests from a returns file the firm gives it, and writes only STRATEGIES.md and the reports it is asked for; no network, no orders, no credentials in the project. Its results are research, not orders." }]
