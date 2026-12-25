@@ -187,3 +187,13 @@ license = "MIT"
 checked_with = "pytemplate-uv==3.8.1"
 checked_on = 2026-12-25
 profiles = [{ id = "quant-lab", lifecycle = "passed", name = "Quant lab", description = "One project for signal research: study (IC, rank IC, quantile spreads, decay), backtest (lagged trades, drift, rebalancing, costs, delistings), and report, sharing data, signals, and config.toml, with Quant Toolbox's metrics and bias tests.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["numpy", "quant-toolbox"], security_posture = "Reads local price files (or one read-only database query) only; no orders, broker connectivity, or credentials in the project." }]
+
+[[versions]]
+tag = "v5.0.3"
+commit = "b5397df4f0e1a1209fa91541bf11529b6cb134a2"
+digest = "ba8393e169ec1b2bc96261de14d69af53c0de552a4947c32d1e3ca37728f5a45"
+pack_version = "5.0.3"
+license = "MIT"
+checked_with = "pytemplate-uv==3.8.1"
+checked_on = 2026-12-25
+profiles = [{ id = "quant-lab", lifecycle = "passed", name = "Quant lab", description = "One project for signal research: study (IC, rank IC, quantile spreads, decay), backtest (lagged trades, drift, rebalancing, costs, delistings), and report, sharing data, signals, and config.toml, with Quant Toolbox's metrics and bias tests.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["numpy", "quant-toolbox"], security_posture = "Reads local price files (or one read-only database query) only; no orders, broker connectivity, or credentials in the project." }]
