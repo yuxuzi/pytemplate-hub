@@ -64,3 +64,13 @@ license = "MIT"
 checked_with = "pytemplate-uv==3.8.1"
 checked_on = 2026-12-26
 profiles = [{ id = "data-quality", lifecycle = "passed", name = "Data quality project", description = "One project for a firm's data: ingest each delivery as a read-only original, fix it into versions, check it against saved rules, and write an HTML and a JSON report, on Quant Toolbox's cleaning and quality checks.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["quant-toolbox", "pyarrow", "typer"], security_posture = "Reads the files a firm's inbox holds and writes only under the project's data and reports folders; no network, no orders, no credentials in the project. A delivery is copied, never changed." }]
+
+[[versions]]
+tag = "v1.0.6"
+commit = "57e4c697d397bc26b7d6e12aa432e8348d9783ba"
+digest = "dc61b50165a82dfd2b7cce0bea547954cf95e012db1afbedfa83c3aef6bd1475"
+pack_version = "1.0.6"
+license = "MIT"
+checked_with = "pytemplate-uv==3.8.1"
+checked_on = 2026-12-27
+profiles = [{ id = "data-quality", lifecycle = "passed", name = "Data quality project", description = "One project for a firm's data: ingest each delivery as a read-only original, fix it into versions, check it against saved rules, and write an HTML and a JSON report, on Quant Toolbox's cleaning and quality checks.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"], dependencies = ["quant-toolbox", "pyarrow", "typer"], security_posture = "Reads the files a firm's inbox holds and writes only under the project's data and reports folders; no network, no orders, no credentials in the project. A delivery is copied, never changed." }]
