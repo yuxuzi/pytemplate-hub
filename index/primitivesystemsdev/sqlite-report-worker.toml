@@ -1,0 +1,16 @@
+format = 1
+repository = "https://github.com/primitivesystemsdev/sqlite-report-worker"
+name = "SQLite report worker"
+description = "Save a report request, close the submitting process and finish it with one worker on the same disk."
+categories = ["worker", "cli"]
+keywords = ["sqlite", "reports", "background jobs", "invoices"]
+
+[[versions]]
+tag = "v1.0.0"
+commit = "6d78b58daa409078eb16ed3fee4e5f51ae4bd0bb"
+digest = "19911b7c4ad2e9ad9f886cdf54f9c8986d1ebdd7ca6d6cae1437ac9c86b60ce0"
+pack_version = "1.0.0"
+license = "MIT"
+checked_with = "pytemplate-uv==3.8.1"
+checked_on = 2026-12-28
+profiles = [{ id = "invoices", lifecycle = "not-run", name = "Invoice matching on one machine", description = "A local Python CLI and SQLite job queue with a separate worker command. Recover the original request after a lost reply and reject a changed calculation or payment.", kind = "cli", supported_python = ["3.11", "3.12", "3.13", "3.14"], dependencies = [], security_posture = "One trusted operator on a private persistent disk. The queue holds inputs and results in plain text. The worker runs reviewed local Python with your permissions. No web authentication, network calls, or external services." }]
